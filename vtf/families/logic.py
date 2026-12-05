@@ -264,6 +264,25 @@ class LogicCircuit(Family):
                       f"combinations is Y equal to 1?", Answer("int", truth_count(spec)), "boolean-reasoning"))
         return tasks
 
+    def error_signatures(self, spec, question):
+        if "output Y" not in question and "of gate G" not in question:
+            return {}
+        target = spec["gates"][-1]["id"] if "output Y" in question else question.split("of gate ")[1].split("?")[0]
+        sig = {}
+        flip = {"NAND": "AND", "AND": "NAND", "NOR": "OR", "OR": "NOR", "XNOR": "XOR", "XOR": "XNOR"}
+        swap = {"AND": "OR", "OR": "AND", "NAND": "NOR", "NOR": "NAND", "XOR": "OR", "XNOR": "NOR"}
+        for g in spec["gates"]:
+            for table, why in ((flip, "negation-bubble-misread"), (swap, "gate-shape-confusion")):
+                if g["type"] in table:
+                    new = copy.deepcopy(spec)
+                    next(x for x in new["gates"] if x["id"] == g["id"])["type"] = table[g["type"]]
+                    sig.setdefault(why, []).append(simulate(new)[target])
+        for n in spec["inputs"]:
+            new = copy.deepcopy(spec)
+            new["inputs"][n] ^= 1
+            sig.setdefault("input-value-misread", []).append(simulate(new)[target])
+        return sig
+
     def perturb(self, spec, rng):
         out = spec["gates"][-1]["id"]
         y0 = simulate(spec)[out]

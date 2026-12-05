@@ -224,6 +224,40 @@ class ResistorNetwork(Family):
                         Answer("choice", best[0][0], choices=ids), "circuit-reasoning"))
         return out
 
+    def error_signatures(self, spec, question):
+        """Answers a model would give after a specific, named mistake."""
+        sig = {}
+        if "equivalent resistance" in question:
+            f = lambda t: float(req(t))
+        elif question.startswith("What is the current through"):
+            rid = question.split("through ")[1].split(",")[0]
+            def f(t):
+                c = currents(t, Fraction(spec["volts"]) / req(t), {})
+                return float(c[rid] * 1000) if rid in c else None
+        else:
+            return sig
+        base = spec["tree"]
+        for r in list(_resistors(base)):
+            for mult, why in ((10, "value-misread (x10)"), (Fraction(1, 10), "value-misread (/10)")):
+                t = copy.deepcopy(base)
+                next(x for x in _resistors(t) if x["id"] == r["id"])["ohm"] *= mult
+                sig.setdefault(why, []).append(f(t))
+        def nodes(n, path=()):
+            if n["t"] != "R":
+                yield path
+                for i, c in enumerate(n["c"]):
+                    yield from nodes(c, path + (i,))
+        for path in nodes(base):
+            t = copy.deepcopy(base)
+            n = t
+            for i in path:
+                n = n["c"][i]
+            n["t"] = "P" if n["t"] == "S" else "S"
+            sig.setdefault("topology-confusion (series<->parallel)", []).append(f(t))
+        sig.setdefault("sum-of-all-resistors", []).append(
+            float(sum(r["ohm"] for r in _resistors(base))) if "equivalent" in question else None)
+        return {k: [v for v in vs if v is not None] for k, vs in sig.items()}
+
     def perturb(self, spec, rng):
         new = copy.deepcopy(spec)
         rs = list(_resistors(new["tree"]))

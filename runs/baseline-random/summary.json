@@ -1,0 +1,198 @@
+{
+  "overall": {
+    "image": [
+      0.17277486910994763,
+      573
+    ],
+    "text": [
+      0.17975567190226877,
+      573
+    ]
+  },
+  "family": {
+    "logic": {
+      "image": [
+        0.2524271844660194,
+        206
+      ],
+      "text": [
+        0.2815533980582524,
+        206
+      ]
+    },
+    "netlist": {
+      "image": [
+        0.18579234972677597,
+        183
+      ],
+      "text": [
+        0.18579234972677597,
+        183
+      ]
+    },
+    "resistor": {
+      "image": [
+        0.07065217391304347,
+        184
+      ],
+      "text": [
+        0.059782608695652176,
+        184
+      ]
+    }
+  },
+  "skill": {
+    "circuit-tracing": {
+      "image": [
+        0.4827586206896552,
+        87
+      ],
+      "text": [
+        0.5172413793103449,
+        87
+      ]
+    },
+    "counting": {
+      "image": [
+        0.08571428571428572,
+        140
+      ],
+      "text": [
+        0.1,
+        140
+      ]
+    },
+    "boolean-reasoning": {
+      "image": [
+        0.0851063829787234,
+        47
+      ],
+      "text": [
+        0.10638297872340426,
+        47
+      ]
+    },
+    "symbol-recognition": {
+      "image": [
+        0.16,
+        25
+      ],
+      "text": [
+        0.16,
+        25
+      ]
+    },
+    "connectivity": {
+      "image": [
+        0.21323529411764705,
+        136
+      ],
+      "text": [
+        0.22058823529411764,
+        136
+      ]
+    },
+    "circuit-reasoning": {
+      "image": [
+        0.057971014492753624,
+        138
+      ],
+      "text": [
+        0.036231884057971016,
+        138
+      ]
+    }
+  },
+  "difficulty": {
+    "0.0-0.2": {
+      "image": [
+        0.19469026548672566,
+        113
+      ],
+      "text": [
+        0.17699115044247787,
+        113
+      ]
+    },
+    "0.2-0.4": {
+      "image": [
+        0.2246376811594203,
+        138
+      ],
+      "text": [
+        0.2463768115942029,
+        138
+      ]
+    },
+    "0.4-0.6": {
+      "image": [
+        0.1523809523809524,
+        105
+      ],
+      "text": [
+        0.11428571428571428,
+        105
+      ]
+    },
+    "0.6-0.8": {
+      "image": [
+        0.10948905109489052,
+        137
+      ],
+      "text": [
+        0.17518248175182483,
+        137
+      ]
+    },
+    "0.8-1.0": {
+      "image": [
+        0.1875,
+        80
+      ],
+      "text": [
+        0.1625,
+        80
+      ]
+    }
+  },
+  "see_or_think": {
+    "image right, text wrong": 61,
+    "reasoning failure (wrong even from text)": 409,
+    "perception failure (text right, image wrong)": 65,
+    "both right": 38
+  },
+  "pairs": {
+    "image": {
+      "pairs": 97,
+      "both_correct": 5,
+      "pair_accuracy": 0.05154639175257732,
+      "item_accuracy": 0.17277486910994763
+    },
+    "text": {
+      "pairs": 97,
+      "both_correct": 5,
+      "pair_accuracy": 0.05154639175257732,
+      "item_accuracy": 0.17975567190226877
+    }
+  },
+  "diagnosis": {
+    "logic": {
+      "unexplained": 215,
+      "negation-bubble-misread": 85,
+      "input-value-misread": 2
+    },
+    "netlist": {
+      "unexplained": 239,
+      "every-crossing-read-as-junction": 26,
+      "crossing-read-as-junction": 4,
+      "junction-dot-missed": 29
+    },
+    "resistor": {
+      "unexplained": 335,
+      "value-misread (x10)": 2,
+      "topology-confusion (series<->parallel)": 3,
+      "value-misread (/10)": 4
+    }
+  },
+  "errors": 0
+}

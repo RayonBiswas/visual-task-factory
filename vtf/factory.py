@@ -62,7 +62,8 @@ def _task_objs(fam, spec, seed, difficulty, scene_id, image_rel, img_sha, pair_o
 def template_of(q: str) -> str:
     """Question template = question with labels/numbers masked (for balance stats)."""
     import re
-    return re.sub(r"\b(R|G)\d+\b", "<id>", re.sub(r"\d+", "#", q))
+    q = re.sub(r"\bterminal [A-Z]\b", "terminal <id>", q)
+    return re.sub(r"\b(R|G)#", "<id>", re.sub(r"\d+", "#", q))
 
 
 def generate(out: str, families: list[str] | None = None, n: int = 20, seed: int = 0,

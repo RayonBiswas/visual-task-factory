@@ -1,0 +1,177 @@
+{
+  "overall": {
+    "image": [
+      1.0,
+      573
+    ],
+    "text": [
+      1.0,
+      573
+    ]
+  },
+  "family": {
+    "logic": {
+      "image": [
+        1.0,
+        206
+      ],
+      "text": [
+        1.0,
+        206
+      ]
+    },
+    "netlist": {
+      "image": [
+        1.0,
+        183
+      ],
+      "text": [
+        1.0,
+        183
+      ]
+    },
+    "resistor": {
+      "image": [
+        1.0,
+        184
+      ],
+      "text": [
+        1.0,
+        184
+      ]
+    }
+  },
+  "skill": {
+    "boolean-reasoning": {
+      "image": [
+        1.0,
+        47
+      ],
+      "text": [
+        1.0,
+        47
+      ]
+    },
+    "circuit-tracing": {
+      "image": [
+        1.0,
+        87
+      ],
+      "text": [
+        1.0,
+        87
+      ]
+    },
+    "counting": {
+      "image": [
+        1.0,
+        140
+      ],
+      "text": [
+        1.0,
+        140
+      ]
+    },
+    "symbol-recognition": {
+      "image": [
+        1.0,
+        25
+      ],
+      "text": [
+        1.0,
+        25
+      ]
+    },
+    "connectivity": {
+      "image": [
+        1.0,
+        136
+      ],
+      "text": [
+        1.0,
+        136
+      ]
+    },
+    "circuit-reasoning": {
+      "image": [
+        1.0,
+        138
+      ],
+      "text": [
+        1.0,
+        138
+      ]
+    }
+  },
+  "difficulty": {
+    "0.0-0.2": {
+      "image": [
+        1.0,
+        113
+      ],
+      "text": [
+        1.0,
+        113
+      ]
+    },
+    "0.2-0.4": {
+      "image": [
+        1.0,
+        138
+      ],
+      "text": [
+        1.0,
+        138
+      ]
+    },
+    "0.4-0.6": {
+      "image": [
+        1.0,
+        105
+      ],
+      "text": [
+        1.0,
+        105
+      ]
+    },
+    "0.6-0.8": {
+      "image": [
+        1.0,
+        137
+      ],
+      "text": [
+        1.0,
+        137
+      ]
+    },
+    "0.8-1.0": {
+      "image": [
+        1.0,
+        80
+      ],
+      "text": [
+        1.0,
+        80
+      ]
+    }
+  },
+  "see_or_think": {
+    "both right": 573
+  },
+  "pairs": {
+    "image": {
+      "pairs": 97,
+      "both_correct": 97,
+      "pair_accuracy": 1.0,
+      "item_accuracy": 1.0
+    },
+    "text": {
+      "pairs": 97,
+      "both_correct": 97,
+      "pair_accuracy": 1.0,
+      "item_accuracy": 1.0
+    }
+  },
+  "diagnosis": {},
+  "errors": 0
+}

@@ -49,12 +49,13 @@ def run(package: str, backend: str, out: str, conditions=("image",), limit: int 
         except Exception as e:  # keep going; failed rows are retried on resume
             r = {"reply": None, "error": f"{type(e).__name__}: {e}"[:300]}
         val = extract_answer(r.get("reply"))
-        return {
+        ok = grade(t.answer, val)
+        return {"diagnosis": None if ok else diagnose(t, val),
             "task_id": t.task_id, "condition": c, "backend": be.name, "family": t.family,
             "skill": t.skill, "difficulty": t.difficulty, "template": t.meta["template"],
             "pair_of": t.pair_of, "base_task": t.meta.get("base_task"),
             "answer_changed": t.meta.get("answer_changed"),
-            "truth": t.answer.display(), "extracted": val, "correct": grade(t.answer, val),
+            "truth": t.answer.display(), "extracted": val, "correct": ok,
             "reply": r.get("reply"), "error": r.get("error"), "latency": r.get("latency"),
             "usage": r.get("usage"),
         }
@@ -71,6 +72,27 @@ def run(package: str, backend: str, out: str, conditions=("image",), limit: int 
                 log(f"  {i}/{len(jobs)}")
     report(rows, tasks, out, package, be.name)
     return rows
+
+
+def diagnose(t: Task, val) -> str:
+    """Name the error if the wrong answer equals what a specific mistake would give."""
+    if val is None:
+        return "no-answer"
+    from ..core import Answer, get_family
+    fam = get_family(t.family)
+    fn = getattr(fam, "error_signatures", None)
+    if fn is None:
+        return "unexplained"
+    for label, values in fn(t.spec, t.question).items():
+        for v in values:
+            if t.answer.type == "number":
+                from fractions import Fraction
+                alt = Answer("number", str(Fraction(v).limit_denominator(10 ** 6)), rel_tol=t.answer.rel_tol)
+            else:
+                alt = Answer(t.answer.type, v)
+            if alt.value != t.answer.value and grade(alt, val):
+                return label
+    return "unexplained"
 
 
 def _stratified(tasks: list[Task], limit: int) -> list[Task]:
@@ -135,6 +157,11 @@ def summarize(rows: list[dict]) -> dict:
     s["pairs"] = {c: {"pairs": n, "both_correct": k, "pair_accuracy": (k / n if n else float("nan")),
                       "item_accuracy": _acc([r for r in rows if r["condition"] == c])[0]}
                   for c, (n, k) in pairs.items()}
+    diag = defaultdict(lambda: defaultdict(int))
+    for r in rows:
+        if r.get("diagnosis"):
+            diag[r["family"]][r["diagnosis"]] += 1
+    s["diagnosis"] = {k: dict(v) for k, v in diag.items()}
     s["errors"] = sum(1 for r in rows if r.get("error"))
     return s
 
@@ -178,6 +205,13 @@ def report(rows, tasks, out, package, backend_name):
               "| condition | pairs | item accuracy | pair accuracy |", "|---|---|---|---|"]
         for c, p in s["pairs"].items():
             L.append(f"| {c} | {p['pairs']} | {p['item_accuracy']:.0%} | {p['pair_accuracy']:.0%} |")
+        L.append("")
+    if s["diagnosis"]:
+        L += ["## Error taxonomy (wrong answers matched to a computed mistake)", "",
+              "| family | diagnosed error | count |", "|---|---|---|"]
+        for fam, d in sorted(s["diagnosis"].items()):
+            for k, v in sorted(d.items(), key=lambda kv: -kv[1]):
+                L.append(f"| {fam} | {k} | {v} |")
         L.append("")
     wrong = [r for r in rows if not r["correct"] and r["condition"] == "image"][:15]
     if wrong:

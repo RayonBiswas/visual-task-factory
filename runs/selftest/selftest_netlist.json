@@ -1,0 +1,78 @@
+{
+  "family": "netlist",
+  "all_caught": true,
+  "rows": [
+    {
+      "gate": "control",
+      "fault": "none (real family)",
+      "status": "accepted",
+      "pair": "accepted",
+      "caught": true
+    },
+    {
+      "gate": "G1",
+      "fault": "solver emits an answer that is not a valid number",
+      "status": "rejected",
+      "reasons": [
+        "G1 number not a fraction"
+      ],
+      "caught": true
+    },
+    {
+      "gate": "G2",
+      "fault": "sampler ignores its seed (non-deterministic scenes)",
+      "status": "rejected",
+      "reasons": [
+        "G2 spec not deterministic"
+      ],
+      "caught": true
+    },
+    {
+      "gate": "G3",
+      "fault": "renderer adds random pixel noise (image not reproducible)",
+      "status": "rejected",
+      "reasons": [
+        "G3 render not deterministic"
+      ],
+      "caught": true
+    },
+    {
+      "gate": "G4",
+      "fault": "two labels drawn on top of each other",
+      "status": "rejected",
+      "reasons": [
+        "G4 overlapping labels: [('A', \"A'\")]",
+        "G5 unexpected labels in image: [\"A'\"]"
+      ],
+      "caught": true
+    },
+    {
+      "gate": "G5",
+      "fault": "image shows a label the spec does not contain (drawn != spec)",
+      "status": "rejected",
+      "reasons": [
+        "G5 unexpected labels in image: ['R99']"
+      ],
+      "caught": true
+    },
+    {
+      "gate": "G6",
+      "fault": "minimal-pair perturbation that changes no answer",
+      "status": "accepted",
+      "reasons": [
+        "G6 perturbation changed no answer"
+      ],
+      "caught": true
+    },
+    {
+      "gate": "dup",
+      "fault": "sampler returns the same scene every time",
+      "status": "rejected",
+      "reasons": [
+        "duplicate scene"
+      ],
+      "caught": true
+    }
+  ],
+  "time_utc": "2026-12-05T14:00:59Z"
+}

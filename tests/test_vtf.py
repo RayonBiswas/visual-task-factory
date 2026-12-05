@@ -78,3 +78,31 @@ def test_oracle_scores_100(tmp_path):
     rows = run(str(tmp_path / "pkg"), "oracle", str(tmp_path / "run"), ("image", "text"), log=lambda *_: None)
     s = summarize(rows)
     assert s["overall"]["image"][0] == 1.0 and s["overall"]["text"][0] == 1.0
+
+
+def test_diagnosis_recovers_injected_mistakes(tmp_path):
+    """Feed the answer a specific mistake would give; diagnosis must name a mistake producing it."""
+    from fractions import Fraction
+    from vtf.core import get_family
+    from vtf.eval.harness import diagnose, load_tasks
+    generate(str(tmp_path / "pkg"), n=8, seed=11, log=lambda *_: None)
+    checked = 0
+    for t in load_tasks(str(tmp_path / "pkg")):
+        sig = get_family(t.family).error_signatures(t.spec, t.question)
+        for label, vals in sig.items():
+            for v in vals:
+                reply = f"{float(v):.6g}" if t.answer.type == "number" else ("yes" if v is True else "no" if v is False else str(v))
+                if grade(t.answer, reply):
+                    continue  # this mistake happens to give the right answer
+                got = diagnose(t, reply)
+                assert got != "unexplained", (t.task_id, label, v)
+                checked += 1
+                break
+    assert checked > 50
+
+
+@pytest.mark.parametrize("name", sorted(all_families()))
+def test_validator_catches_every_injected_fault(name):
+    from vtf.selftest import run_selftest
+    res = run_selftest(None, name)
+    assert res["all_caught"], [r for r in res["rows"] if not r["caught"]]

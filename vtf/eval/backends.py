@@ -94,7 +94,8 @@ class ClaudeBackend(Backend):
 
     def __init__(self, model: str = "claude-opus-5-5", effort: str = "medium"):
         import anthropic  # optional dependency
-        self.client = anthropic.Anthropic()
+        # explicit base URL: some sandboxes set ANTHROPIC_BASE_URL to an internal proxy
+        self.client = anthropic.Anthropic(base_url=os.environ.get("VTF_ANTHROPIC_BASE_URL", "https://api.anthropic.com"))
         self.model = model
         self.effort = effort
         self.name = f"{model}@{effort}"

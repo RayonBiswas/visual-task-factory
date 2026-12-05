@@ -30,6 +30,9 @@ def main(argv=None):
     e.add_argument("--families", nargs="*")
     e.add_argument("--workers", type=int, default=4)
 
+    st = sub.add_parser("selftest", help="inject one fault per validation gate and check it is caught")
+    st.add_argument("--out", default="runs/selftest")
+
     sub.add_parser("families", help="list task families")
     a = p.parse_args(argv)
 
@@ -51,6 +54,17 @@ def main(argv=None):
         print(json.dumps({"overall": s["overall"], "see_or_think": s["see_or_think"], "pairs": s["pairs"]},
                          indent=2, default=str))
         print(f"report: {a.out}/REPORT.md")
+    elif a.cmd == "selftest":
+        import os
+        from .core import all_families
+        from .selftest import run_selftest, selftest_markdown
+        res = [run_selftest(a.out, f) for f in sorted(all_families())]
+        md = selftest_markdown(res)
+        os.makedirs(a.out, exist_ok=True)
+        with open(os.path.join(a.out, "SELFTEST.md"), "w") as f:
+            f.write(md)
+        print(md)
+        return 0 if all(r["all_caught"] for r in res) else 1
     elif a.cmd == "families":
         from .core import all_families
         for name, f in sorted(all_families().items()):

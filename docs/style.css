@@ -339,3 +339,22 @@ html[data-theme="dark"] .tag { color: #f3c4a3; } html[data-theme="dark"] .hero-p
 .slide { display: flex; align-items: center; gap: 8px; font-size: 14px; flex: 1; min-width: 200px; }
 .slide input { flex: 1; accent-color: var(--accent); padding: 0; border: 0; background: none; }
 .slide output { font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; font-weight: 600; }
+
+/* ===== restrained motion: decorative animation removed ===== */
+.pulses, .caret, #t-motion, #confetti { display: none !important; }
+.traces { opacity: .35; }
+.nodes circle, .logo svg path { animation: none; }
+.tab.active { animation: fadein .18s ease both; }
+@keyframes fadein { from { opacity: 0; } }
+.tab.active .kpi, .tab.active .checklist li, .tab.active .card, .tcard.new { animation: none; }
+.kpi:hover, .tcard:hover { transform: none; box-shadow: var(--shadow); }
+.tcard:hover img, .sample:hover img { transform: none; }
+.sample { transform: none !important; }
+.btn:active, .tool:active, .tool:hover { transform: none; }
+.modal:not([hidden]) .modal-box { animation: fadein .15s ease both; }
+.answer:not([hidden]), .result.ok, .result.bad { animation: none; }
+.bump, .shake, .swap { animation: none; }
+.streak.hot { background: var(--ok-soft); color: var(--ok); }
+.fill, .hist .b, .pbar div { transition: width .5s ease, height .5s ease; }
+.hero-pic, .hero-pic:hover { transform: none; box-shadow: 0 16px 40px rgba(60,40,20,.10); }
+.hero-pic img { transition: opacity .3s ease; } .hero-pic img.out { transform: none; }

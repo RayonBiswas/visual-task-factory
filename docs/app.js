@@ -197,8 +197,7 @@
     $("#q-result").className = "result " + (ok ? "ok" : "bad");
     $("#q-result").textContent = (ok ? "Correct. " : timedOut ? "Time's up. " : "Not quite. ") + "Verified answer: " + answerText(t.a) + ". Press Enter for the next one.";
     $("#q-result").dataset.done = t.id;
-    if (ok) { confetti($("#q-score")); if ([3, 5, 10, 20].includes(quiz.streak)) toast(`${quiz.streak} in a row!`); }
-    else { const f = $("#q-form"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
+    if (ok && [5, 10, 20].includes(quiz.streak)) toast(`${quiz.streak} correct in a row`);
   }
   $("#q-form").addEventListener("submit", (e) => { e.preventDefault(); submitQuiz(false); });
   $("#q-timer").addEventListener("change", () => { toast($("#q-timer").checked ? `Timer on: ${QUIZ_SECONDS} s per question` : "Timer off"); if ($("#q-result").dataset.done !== quiz.cur?.id) startClock(); else $("#q-clock").classList.toggle("on", $("#q-timer").checked); });
@@ -305,7 +304,7 @@
   }
   function animateIn(sec) {
     if (!sec) return;
-    sec.querySelectorAll("[data-count]").forEach(countUp);
+    // numbers appear at their final value (no count-up)
     if (!moving()) return;
     const grow = sec.querySelectorAll(".fill, .pbar div, .hist .b");
     grow.forEach((el) => { const p = el.classList.contains("b") ? "height" : "width"; el.dataset.to ??= el.style[p]; el.style.transition = "none"; el.style[p] = "0"; });
@@ -356,7 +355,7 @@
       if (n <= 0) { clearInterval(del); let m = 0; const add = setInterval(() => { el.textContent = to.slice(0, ++m); if (m >= to.length) { clearInterval(add); setTimeout(typeNext, 3200); } }, 38); }
     }, 18);
   }
-  setTimeout(typeNext, 3500);
+  // subtitle stays still (typewriter removed)
 
   // scroll progress + back to top
   const onScroll = () => {
@@ -391,7 +390,6 @@
     else if (k === "/") { e.preventDefault(); $("#modal").hidden = true; show("explore"); $("#f-q").focus(); }
     else if (k === "s" || k === "S") surprise();
     else if (k === "t" || k === "T") $("#t-theme").click();
-    else if (k === "m" || k === "M") $("#t-motion").click();
     else if ((k === "b" || k === "B") && curTab === "pairs") setMode(pairMode === "blink" ? "side" : "blink");
   });
 
@@ -437,7 +435,7 @@
     img.classList.add("out");
     setTimeout(() => { img.src = t.img; cap.textContent = t.q.replace(/^Two wires that cross.*?drawn\. /, ""); img.onload = () => img.classList.remove("out"); }, moving() ? 350 : 0);
   }
-  heroNext(); heroT = setInterval(() => { if (curTab === "overview" && !document.hidden && $("#modal").hidden) heroNext(); }, 5000);
+  heroNext();
   $("#hero-pic").addEventListener("click", () => heroCur && openTask(heroCur.id, heroPool));
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { show(b.dataset.go); scrollTo({ top: 0, behavior: moving() ? "smooth" : "auto" }); }));
 

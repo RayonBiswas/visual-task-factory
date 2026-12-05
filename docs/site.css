@@ -237,3 +237,18 @@ details p { margin: 0 0 18px; color: var(--muted); max-width: 64ch; animation: d
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* ===== restrained motion: decorative animation removed, only quiet fades and hovers remain ===== */
+.pulses, .ring { display: none; }
+.traces { opacity: .45; }
+.mark path, .pill .dot, .chip, .steps::before { animation: none; }
+.steps::before { background: var(--line); height: 1px; }
+.window, .hero-shot:hover .window { transform: none; box-shadow: 0 24px 60px rgba(60,40,20,.12); }
+.chip { box-shadow: 0 8px 24px rgba(60,40,20,.10); }
+.btn:hover { transform: none; box-shadow: none; filter: brightness(1.06); }
+.card:hover { transform: none; box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.steps li:hover .ic { transform: none; }
+.fam:hover .img img { transform: none; }
+.js .reveal { transform: none; transition: opacity .5s ease; transition-delay: 0s; }
+.canvas img { transition: opacity .3s ease; } .canvas img.out { transform: none; }
+html { scroll-behavior: auto; }

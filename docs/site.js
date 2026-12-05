@@ -8,7 +8,7 @@
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clean = (q) => q.replace(/^Two wires that cross.*?drawn\. /, "");
   const frac = (v) => { const [a, b] = String(v).split("/"); return Number(a) / Number(b || 1); };
-  const ansText = (a) => a.type === "number" ? `${+frac(a.value).toPrecision(4)} ${a.unit || ""}`.trim() : a.type === "bool" ? (a.value ? "yes" : "no") : `${a.value} ${a.unit || ""}`.trim();
+  const ansText = (a) => a.type === "number" ? `${+frac(a.value).toPrecision(4)} ${(a.unit || "").replace(/^ohm$/, "Ω")}`.trim() : a.type === "bool" ? (a.value ? "yes" : "no") : `${a.value} ${a.unit || ""}`.trim();
 
   // ---------- real numbers
   if (D) {
@@ -25,6 +25,7 @@
   const T = D ? D.tasks : [];
   const byId = Object.fromEntries(T.map((t) => [t.id, t]));
   const pool = T.filter((t) => !t.pair_of && t.d > .3 && t.d < .8 && t.q.length < 90);
+  pool.sort((a, b) => (b.family === "resistor") - (a.family === "resistor"));  // lead with a resistor network
   const pairs = T.filter((t) => t.pair_of && t.changed);
   let hi = 0;
   function heroShow() {
@@ -40,7 +41,7 @@
       if (p) $("#chip-p").textContent = p.pert.length > 46 ? p.pert.slice(0, 44) + "…" : p.pert;
     }, still() ? 0 : 380);
   }
-  heroShow(); setInterval(() => { if (!document.hidden) heroShow(); }, 5200);
+  heroShow();
 
   // ---------- families
   const famInfo = {
@@ -111,7 +112,7 @@
   };
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
-    e.target.classList.add("in"); e.target.querySelectorAll("[data-count]").forEach(countUp); io.unobserve(e.target);
+    e.target.classList.add("in"); io.unobserve(e.target);
   }), { threshold: .15, rootMargin: "0px 0px -40px 0px" });
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 

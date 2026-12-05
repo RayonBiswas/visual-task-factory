@@ -106,3 +106,17 @@ def test_validator_catches_every_injected_fault(name):
     from vtf.selftest import run_selftest
     res = run_selftest(None, name)
     assert res["all_caught"], [r for r in res["rows"] if not r["caught"]]
+
+
+def test_dashboard_data_builds():
+    """docs/data.js must build from the committed sample package and be valid JSON."""
+    import os
+    import subprocess
+    import sys
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    subprocess.run([sys.executable, "tools/build_site.py"], cwd=root, check=True, capture_output=True)
+    txt = open(os.path.join(root, "docs", "data.js"), encoding="utf-8").read()
+    data = json.loads(txt.split("window.VTF_DATA = ", 1)[1].rstrip().rstrip(";"))
+    assert len(data["tasks"]) > 100 and data["progress"] and data["manifest"]["counts"]["images"] > 0
+    for t in data["tasks"][:50]:
+        assert os.path.exists(os.path.join(root, "docs", t["img"]))

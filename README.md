@@ -96,6 +96,26 @@ specific mistakes, for example:
 
 A wrong answer that equals one of these gets that label, with no human annotation needed.
 
+## Browser dashboard
+
+`docs/index.html` is a self-contained web dashboard (no server, no build tools, no internet needed):
+
+| Tab | What you can do |
+|---|---|
+| **Overview** | Key numbers, a **build progress** checklist computed from the real files (tests, selftest, verify, model runs), recent commits, one sample per family |
+| **Explore tasks** | Browse all 573 tasks with filters (family, skill, difficulty, pair variants, text search); click a task for the large image, a "reveal verified answer" button, the other questions on that image, the exact text spec, provenance (seed, sha256) and every backend's answer with its diagnosed error |
+| **Try it yourself** | A quiz: answer random tasks and get graded by a JavaScript port of the Python grader (same tolerances); compare your score with the baselines |
+| **Minimal pairs** | Original vs variant side by side, the one change, and which answers flipped |
+| **Validation** | Gates and rejections, difficulty histogram, skills, validator selftest (21/21 faults caught), answer balance per template |
+| **Evaluation** | Accuracy per backend and condition, by family and by skill, see-or-think split and error taxonomy (filled in automatically after a model run) |
+
+Open it: double-click `docs/index.html`, or serve it with `python -m http.server -d docs` and visit
+`http://localhost:8000`. After generating a package or running an evaluation, refresh the data with
+`python tools/build_site.py`.
+
+**On GitHub:** in a public repo, Settings → Pages → Source "Deploy from a branch" → `main` / `/docs`.
+The dashboard is then live at `https://<user>.github.io/<repo>/`.
+
 ## Quick start
 
 ```bash
@@ -107,7 +127,7 @@ vtf families
 vtf generate --out out/pkg -n 30 --seed 2026       # ~5 s on a laptop CPU
 vtf verify out/pkg                                  # rebuild every image + answer from its seed
 vtf selftest                                        # fault-inject every gate
-python -m pytest -q                                 # 19 tests
+python -m pytest -q                                 # 20 tests
 
 # offline baselines (no API key needed)
 vtf eval out/pkg --backend blind-majority --out runs/blind --conditions image text
@@ -134,7 +154,9 @@ vtf/eval/backends.py   Claude (Anthropic SDK), oracle, random, blind-majority
 vtf/eval/harness.py    runner, see-or-think split, pair scoring, error taxonomy, reports
 samples/package-v1/    573 tasks over 140 images (seed 2026) with validation + verify logs
 runs/                  baseline runs, selftest log, pytest log
-docs/                  brainstorm.md (design research), DECK.md (slide content), gallery.png
+docs/                  browser dashboard (index.html, app.js, style.css, data.js, images/),
+                       brainstorm.md (design research), DECK.md, DEMO_VIDEO.md, gallery.png
+tools/build_site.py    rebuilds docs/data.js from the package, runs and git history
 ```
 
 ## Results so far

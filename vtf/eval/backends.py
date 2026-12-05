@@ -57,7 +57,8 @@ class RandomBackend(Backend):
     name = "random"
 
     def answer(self, task, condition, image_path):
-        r = random.Random(hash((task.task_id, condition)) & 0xFFFFFFFF)
+        import hashlib
+        r = random.Random(int(hashlib.sha256(f"{task.task_id}|{condition}".encode()).hexdigest()[:12], 16))
         a = task.answer
         if a.type == "choice":
             v = r.choice(a.choices or [a.value])

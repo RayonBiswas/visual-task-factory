@@ -111,6 +111,12 @@ A wrong answer that equals one of these gets that label, with no human annotatio
 | **Validation** | Gates and rejections, difficulty histogram, skills, validator selftest (21/21 faults caught), answer balance per template |
 | **Evaluation** | Accuracy per backend and condition, by family and by skill, see-or-think split and error taxonomy (filled in automatically after a model run) |
 
+Also on the page: a plain-language welcome with a diagram that changes every few seconds, a **Play with it** card
+(tap a wire crossing to add a junction dot, drag a resistor value, switch series/parallel, and watch the exact
+answer change), quiz streaks, confetti and an optional 20-second timer, three ways to compare minimal pairs
+(side by side, swipe slider, blink), dark mode, an animations on/off switch (it also follows the system's
+reduced-motion setting), and keyboard shortcuts (press `?`).
+
 Open it: double-click `docs/index.html`, or serve it with `python -m http.server -d docs` and visit
 `http://localhost:8000`. After generating a package or running an evaluation, refresh the data with
 `python tools/build_site.py`.

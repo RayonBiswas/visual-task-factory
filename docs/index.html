@@ -1,23 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
+<script>try{var t=localStorage.getItem("vtf-theme");if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem("vtf-motion")==="off")document.documentElement.classList.add("still")}catch(e){}</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visual Task Factory: live dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<meta name="description" content="Visual Task Factory: AI test questions made from circuit diagrams, with answers checked by exact math.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="scrollbar" aria-hidden="true"></div>
 <header>
+  <svg class="traces" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="wires">
+      <path id="w1" d="M0 28H180V72H430V36H690V92H940V48H1200"/>
+      <path id="w2" d="M0 104H120V58H360V112H610V64H860V108H1060V30H1200"/>
+      <path id="w3" d="M260 0V44H520V128"/><path id="w4" d="M780 0V26H1010V130"/>
+    </g>
+    <g class="pulses"><use href="#w1"/><use href="#w2" style="animation-delay:-2.1s"/><use href="#w3" style="animation-delay:-1s"/><use href="#w4" style="animation-delay:-3.2s"/></g>
+    <g class="nodes"><circle cx="180" cy="72" r="4"/><circle cx="430" cy="36" r="4"/><circle cx="690" cy="92" r="4"/><circle cx="360" cy="112" r="4"/><circle cx="860" cy="108" r="4"/><circle cx="520" cy="44" r="4"/><circle cx="1010" cy="48" r="4"/></g>
+  </svg>
   <div class="brand">
     <div class="logo" aria-hidden="true">
       <svg viewBox="0 0 32 32" width="28" height="28"><path d="M2 16h7l2-6 3 12 3-12 3 12 2-6h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
     </div>
     <div>
       <h1>Visual Task Factory</h1>
-      <p class="sub">Innodata AI Hackathon 2026 · Track 2 · circuit diagrams with solver-verified answers</p>
+      <p class="sub">Innodata AI Hackathon 2026 · Track 2 · <span id="typer">circuit diagrams with solver-verified answers</span><span class="caret" aria-hidden="true"></span></p>
+    </div>
+    <div class="tools">
+      <button id="t-theme" class="tool" title="Dark / light (T)" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+      <button id="t-motion" class="tool" title="Animations on / off (M)" aria-pressed="true">Motion</button>
+      <button id="t-help" class="tool" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
     </div>
   </div>
   <nav id="tabs" role="tablist">
+    <span id="ink" aria-hidden="true"></span>
     <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
     <button role="tab" data-tab="explore">Explore tasks</button>
     <button role="tab" data-tab="quiz">Try it yourself</button>
@@ -30,7 +50,47 @@
 <main>
   <!-- OVERVIEW -->
   <section id="overview" class="tab active">
+    <div class="hero">
+      <div class="hero-text">
+        <h2 class="hero-title">Can AI really read a circuit diagram?</h2>
+        <p class="hero-lede">We draw thousands of circuit diagrams, work out every answer with exact math, and ask AI models about them.
+          When a model gets one wrong, we can tell whether it <b>misread the picture</b> or <b>got the reasoning wrong</b>.</p>
+        <div class="hero-cta">
+          <button class="btn big" data-go="quiz">Try the quiz</button>
+          <button class="btn ghost big" data-go="explore">Browse all tasks</button>
+        </div>
+      </div>
+      <button class="hero-pic" id="hero-pic" aria-label="Open this task"><img id="hero-img" alt="A generated circuit diagram"><span id="hero-cap"></span></button>
+    </div>
     <div id="kpis" class="kpis"></div>
+    <div class="card play">
+      <h2>Play with it: why these pictures are hard</h2>
+      <p class="muted small">Two tiny versions of what the factory makes. Touch them and watch the verified answer change.</p>
+      <div class="play-grid">
+        <div class="demo">
+          <svg id="d-net" viewBox="0 0 300 190" role="img" aria-label="Two wires crossing">
+            <path class="dw" d="M30 70H270"/><path class="dw" d="M150 20V170"/><path class="dw" d="M150 170H270"/>
+            <circle class="term" cx="30" cy="70" r="6"/><circle class="term" cx="270" cy="70" r="6"/><circle class="term" cx="270" cy="170" r="6"/>
+            <text x="14" y="56">A</text><text x="276" y="56">C</text><text x="280" y="175">B</text>
+            <circle id="d-hit" cx="150" cy="70" r="26" class="hit"/><circle id="d-dot" cx="150" cy="70" r="7" class="dot"/>
+            <circle id="d-ring" cx="150" cy="70" r="16" class="ring"/>
+          </svg>
+          <p class="demo-q">Is <b>A</b> connected to <b>B</b>?</p>
+          <p class="demo-a" id="d-net-a"></p>
+          <p class="hint">Tap the crossing to add or remove the dot.</p>
+        </div>
+        <div class="demo">
+          <svg id="d-res" viewBox="0 0 300 190" role="img" aria-label="Two resistors"></svg>
+          <div class="demo-ctl">
+            <div class="seg small" role="group" aria-label="Connection"><button data-c="s" aria-pressed="true">Series</button><button data-c="p" aria-pressed="false">Parallel</button></div>
+            <label class="slide">R2 <input id="d-r2" type="range" min="10" max="470" step="1" value="47"><output id="d-r2v">47 Ω</output></label>
+          </div>
+          <p class="demo-q">Equivalent resistance between <b>A</b> and <b>B</b>?</p>
+          <p class="demo-a" id="d-res-a"></p>
+          <p class="hint">A model that reads "47" as "470" is off by almost 10 times. We label that mistake automatically.</p>
+        </div>
+      </div>
+    </div>
     <div class="grid2">
       <div class="card">
         <h2>Build progress</h2>
@@ -70,6 +130,7 @@
       <label>Show <select id="f-kind"><option value="">all tasks</option><option value="base">base only</option><option value="pair">pair variants only</option></select></label>
       <label class="grow">Search <input id="f-q" type="search" placeholder="question text, e.g. junction, mA, G3"></label>
       <span id="f-count" class="muted"></span>
+      <button id="surprise" class="btn ghost" type="button" title="Open a random task (S)">Surprise me</button>
     </div>
     <div id="grid" class="taskgrid"></div>
     <div class="center"><button id="more" class="btn ghost">Show more</button></div>
@@ -86,11 +147,13 @@
         <div class="quiz-controls">
           <select id="q-family"><option value="">any family</option></select>
           <select id="q-diff"><option value="">any difficulty</option><option value="0-0.33">easy</option><option value="0.33-0.66">medium</option><option value="0.66-1.01">hard</option></select>
+          <label class="switch" title="20 seconds per question"><input type="checkbox" id="q-timer"><span class="knob"></span>Timer</label>
+          <span id="q-streak" class="streak" title="Correct answers in a row">streak 0</span>
           <span id="q-score" class="score">0 / 0</span>
         </div>
       </div>
       <div class="quiz-body">
-        <div class="quiz-img"><img id="q-img" alt="task image"></div>
+        <div class="quiz-img"><div id="q-clock" class="clock"><div></div></div><img id="q-img" alt="task image"></div>
         <div class="quiz-side">
           <div class="tags" id="q-tags"></div>
           <p id="q-text" class="question"></p>
@@ -116,8 +179,18 @@
         <span id="p-pos" class="muted"></span>
         <button class="btn ghost" id="p-next">Next ›</button>
       </div>
-      <p id="p-change" class="change"></p>
-      <div class="pairgrid">
+      <div class="pairbar">
+        <p id="p-change" class="change"></p>
+        <div class="seg" role="group" aria-label="Compare mode">
+          <button data-mode="side" aria-pressed="true">Side by side</button><button data-mode="slide" aria-pressed="false">Slider</button><button data-mode="blink" aria-pressed="false">Blink</button>
+        </div>
+      </div>
+      <div id="p-stack" class="pstack" hidden>
+        <img id="p-sa" alt="original"><img id="p-sb" alt="variant"><div class="pline"></div>
+        <span class="plab l">Original</span><span class="plab r">Variant</span>
+        <input id="p-range" type="range" min="0" max="100" value="50" aria-label="Slide between original and variant">
+      </div>
+      <div class="pairgrid" id="p-side">
         <figure><figcaption>Original</figcaption><img id="p-a" alt="original"></figure>
         <figure><figcaption>Variant</figcaption><img id="p-b" alt="variant"></figure>
       </div>
@@ -157,6 +230,7 @@
 <div id="modal" class="modal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="m-title">
     <button class="close" id="m-close" aria-label="Close">×</button>
+    <div class="m-nav"><button id="m-prev" class="btn ghost" aria-label="Previous task">‹</button><span id="m-pos" class="muted small"></span><button id="m-next" class="btn ghost" aria-label="Next task">›</button></div>
     <div class="modal-grid">
       <div class="modal-img"><img id="m-img" alt="task image"></div>
       <div class="modal-side">
@@ -175,6 +249,26 @@
 <footer>
   <span id="built"></span> · <a href="https://github.com/RayonBiswas/visual-task-factory">Code on GitHub</a> · <a href="DECK.md">Deck text</a> · <a href="brainstorm.md">Design research</a>
 </footer>
+
+<div id="help" class="modal" hidden>
+  <div class="modal-box help-box" role="dialog" aria-modal="true" aria-labelledby="h-title">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h3 id="h-title">Keyboard shortcuts</h3>
+    <table class="tbl keys">
+      <tr><td><kbd>1</kbd>–<kbd>6</kbd></td><td>switch tabs</td></tr>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>previous / next task or pair</td></tr>
+      <tr><td><kbd>S</kbd></td><td>surprise me: open a random task</td></tr>
+      <tr><td><kbd>/</kbd></td><td>search tasks</td></tr>
+      <tr><td><kbd>B</kbd></td><td>blink compare on the Minimal pairs tab</td></tr>
+      <tr><td><kbd>T</kbd> / <kbd>M</kbd></td><td>dark mode / animations on or off</td></tr>
+      <tr><td><kbd>Enter</kbd></td><td>check answer, then next question (quiz)</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>close</td></tr>
+    </table>
+  </div>
+</div>
+<button id="totop" class="totop" aria-label="Back to top" title="Back to top">↑</button>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
 <script src="app.js"></script>

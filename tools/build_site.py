@@ -123,7 +123,8 @@ def progress(manifest, verify, selftest, pyt, run_list):
         {"name": "Browser dashboard", "done": have("docs/index.html"), "detail": "this page"},
         {"name": "Real vision-model run (Claude)", "done": bool(model_runs),
          "detail": ", ".join(r["name"] for r in model_runs) or "needs an API key: see README"},
-        {"name": "Public GitHub repo + submission", "done": False, "detail": "to do by Rayon (deadline 6 Dec 23:55 IST)"},
+        {"name": "Public GitHub repo + live dashboard", "done": True, "detail": "github.com/RayonBiswas/visual-task-factory"},
+        {"name": "Hackathon submission (deck, video, form)", "done": False, "detail": "to do by Rayon (deadline 6 Dec 23:55 IST)"},
     ]
 
 

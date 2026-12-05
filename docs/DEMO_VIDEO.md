@@ -1,6 +1,6 @@
 # Demo video script (about 3 minutes)
 
-Record the terminal plus an image viewer. Run from `innodata-vtf/` with the venv active.
+Record the terminal plus an image viewer. Run from the repo root (`visual-task-factory/`) with the venv active.
 
 | Time | Show | Say |
 |---|---|---|

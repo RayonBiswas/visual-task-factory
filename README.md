@@ -2,6 +2,8 @@
 
 **Innodata AI Hackathon 2026 · Track 2: Visual Task Factory**
 
+**Live dashboard:** https://rayonbiswas.github.io/visual-task-factory/ · **Code:** https://github.com/RayonBiswas/visual-task-factory
+
 An unlimited, contamination-proof factory of electronics visual reasoning tasks. Every answer,
 and every error label, is computed by an exact solver from the scene specification, never from
 the image and never by a model. The harness tells you not only **that** a vision model failed but
@@ -113,13 +115,14 @@ Open it: double-click `docs/index.html`, or serve it with `python -m http.server
 `http://localhost:8000`. After generating a package or running an evaluation, refresh the data with
 `python tools/build_site.py`.
 
-**On GitHub:** in a public repo, Settings → Pages → Source "Deploy from a branch" → `main` / `/docs`.
-The dashboard is then live at `https://<user>.github.io/<repo>/`.
+**On GitHub:** served by GitHub Pages from `main` / `/docs` at
+https://rayonbiswas.github.io/visual-task-factory/ (it updates a minute or two after each push).
 
 ## Quick start
 
 ```bash
-cd innodata-vtf
+git clone https://github.com/RayonBiswas/visual-task-factory
+cd visual-task-factory
 python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -e ".[dev,eval]"
 

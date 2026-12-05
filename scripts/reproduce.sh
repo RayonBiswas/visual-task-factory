@@ -30,7 +30,14 @@ step "4/6 verify: rebuild every image and answer from its seed"
 vtf verify samples/package-v1 | python -c "import json,sys; r=json.load(sys.stdin); print(f\"{r['ok']}/{r['images_checked']} byte-identical, failed: {r['failed']}\"); sys.exit(1 if r['failed'] else 0)"
 
 step "5/6 validator selftest: inject one fault per gate, each must be caught"
-vtf selftest --out "$OUT-selftest" | tail -n 5
+vtf selftest --out "$OUT-selftest" > /dev/null
+python - "$OUT-selftest" <<'PY'
+import glob, json, sys
+rows = [r for f in glob.glob(f"{sys.argv[1]}/selftest_*.json") for r in json.load(open(f))["rows"] if r["gate"] != "control"]
+caught = sum(r["caught"] for r in rows)
+print(f"{caught}/{len(rows)} injected faults caught")
+sys.exit(0 if rows and caught == len(rows) else 1)
+PY
 
 step "6/6 offline baselines (no API key needed)"
 for b in oracle blind-majority random; do

@@ -122,6 +122,24 @@ Open it: double-click `docs/index.html` (or `docs/app.html` for the dashboard), 
 **On GitHub:** served by GitHub Pages from `main` / `/docs` at
 https://rayonbiswas.github.io/visual-task-factory/ (it updates a minute or two after each push).
 
+## For judges: one command
+
+```bash
+docker build -t vtf .
+docker run --rm vtf
+```
+
+This runs the unit tests, generates a fresh package from seed 2026, checks it matches the shipped sample file for
+file (same sha256 for all 140 images, same 573 answers), rebuilds every image from its seed, breaks each validation
+gate on purpose to show it is caught, and runs the offline baselines. It ends with `ALL CHECKS PASSED` (about 20 s).
+Our own run: [`runs/docker_reproduce_log.txt`](runs/docker_reproduce_log.txt). Without Docker: `bash scripts/reproduce.sh`.
+
+Images are identical on every machine because the DejaVu fonts ship inside the package (`vtf/fonts`, free licence)
+and text uses Pillow's basic layout engine, whatever optional libraries are installed. The image was built and run
+with Python 3.12 in Docker and matched a package made with Python 3.13 outside it.
+
+To test a real vision model in the container: `docker run --rm -e ANTHROPIC_API_KEY vtf vtf eval samples/package-v1 --backend claude --conditions image image+text text --limit 120 --out runs/claude`
+
 ## Quick start
 
 ```bash

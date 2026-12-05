@@ -119,6 +119,8 @@ def progress(manifest, verify, selftest, pyt, run_list):
          "detail": ", ".join(r["name"] for r in run_list if not r["is_model"])},
         {"name": "Automated tests", "done": bool(pyt) and pyt["failed"] == 0 and pyt["passed"] > 0,
          "detail": pyt["tail"] if pyt else "no log"},
+        {"name": "Docker: one-command reproducible run", "done": have("Dockerfile") and "ALL CHECKS PASSED" in (open(os.path.join(ROOT, "runs", "docker_reproduce_log.txt"), encoding="utf-8").read() if have("runs/docker_reproduce_log.txt") else ""),
+         "detail": "docker run --rm vtf: fresh package matches the sample byte for byte"},
         {"name": "Docs, deck text, video script", "done": all(have(p) for p in ("README.md", "docs/DECK.md", "docs/DEMO_VIDEO.md")), "detail": "README, DECK.md, DEMO_VIDEO.md"},
         {"name": "Product website + browser dashboard", "done": have("docs/index.html") and have("docs/app.html"), "detail": "landing page + this app"},
         {"name": "Real vision-model run (Claude)", "done": bool(model_runs),

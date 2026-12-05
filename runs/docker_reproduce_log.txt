@@ -1,0 +1,30 @@
+# docker build -t vtf . && docker run --rm vtf   (2026-12-05 17:54 UTC, python:3.12-slim)
+
+=== 1/6 unit tests ===
+....................                                                     [100%]
+20 passed in 5.93s
+
+=== 2/6 generate a fresh package from seed 2026 (90 scenes + minimal pairs) ===
+logic: 206 tasks
+netlist: 183 tasks
+resistor: 184 tasks
+{
+    }
+  },
+}
+
+=== 3/6 the fresh package matches the shipped sample, file for file ===
+images: 140 vs 140, sha256 identical: True; answers identical: True (573 tasks)
+
+=== 4/6 verify: rebuild every image and answer from its seed ===
+140/140 byte-identical, failed: []
+
+=== 5/6 validator selftest: inject one fault per gate, each must be caught ===
+21/21 injected faults caught
+
+=== 6/6 offline baselines (no API key needed) ===
+         oracle: image 100.0% (n=573), text 100.0% (n=573)
+ blind-majority: image 27.2% (n=573), text 27.2% (n=573)
+         random: image 17.8% (n=573), text 17.5% (n=573)
+
+ALL CHECKS PASSED in 17s

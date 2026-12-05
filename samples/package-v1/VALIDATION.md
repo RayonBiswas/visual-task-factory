@@ -1,6 +1,6 @@
 # Validation report
 
-Generated 2026-12-05T14:00:54Z by vtf 0.1.0 (config: `{"families": ["logic", "netlist", "resistor"], "scenes_per_family": 30, "seed": 2026, "pairs": 0.5}`) in 5.29 s.
+Generated 2026-12-05T17:53:05Z by vtf 0.1.0 (config: `{"families": ["logic", "netlist", "resistor"], "scenes_per_family": 30, "seed": 2026, "pairs": 0.5}`) in 5.48 s.
 
 - Scenes tried: **90**, accepted: **90**, minimal pairs accepted: **50**
 - Tasks: **573** over **140** images

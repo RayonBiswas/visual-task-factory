@@ -17,7 +17,7 @@ Sources (read 2026-12-05): "Innodata AI Hackathon - Participant Submission Proce
 ## Required deliverables (both tracks) and where we stand
 | Deliverable | Status |
 |---|---|
-| Runnable source code with setup + run instructions | done (README quick start); **judges run it in a standardised Docker environment, so add a Dockerfile** |
+| Runnable source code with setup + run instructions | done: `docker build -t vtf . && docker run --rm vtf` runs every check (log in `runs/docker_reproduce_log.txt`) |
 | Sample outputs: generated tasks + model evaluation findings | tasks done (`samples/package-v1`); **model findings missing until a real Claude run** |
 | Validation evidence: test logs, metrics, failure cases, manual fixes; mutation testing recommended | done: `runs/pytest_log.txt`, `VALIDATION.md`, verify log, `vtf selftest` = mutation testing of the validator (21/21) |
 | Technical explanation: design decisions, assumptions, reused components, model choices, variation strategy | partly in README / DECK.md; **write `docs/TECHNICAL.md`** |

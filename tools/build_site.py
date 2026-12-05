@@ -4,7 +4,7 @@ Run from the project root after generating a package or running an evaluation:
 
     python tools/build_site.py
 
-The page (docs/index.html) loads data.js as a plain <script>, so it works when opened
+The pages (docs/index.html product page, docs/app.html dashboard) load data.js as a plain <script>, so it works when opened
 straight from disk and when served by GitHub Pages (Settings -> Pages -> main, /docs).
 """
 from __future__ import annotations
@@ -120,7 +120,7 @@ def progress(manifest, verify, selftest, pyt, run_list):
         {"name": "Automated tests", "done": bool(pyt) and pyt["failed"] == 0 and pyt["passed"] > 0,
          "detail": pyt["tail"] if pyt else "no log"},
         {"name": "Docs, deck text, video script", "done": all(have(p) for p in ("README.md", "docs/DECK.md", "docs/DEMO_VIDEO.md")), "detail": "README, DECK.md, DEMO_VIDEO.md"},
-        {"name": "Browser dashboard", "done": have("docs/index.html"), "detail": "this page"},
+        {"name": "Product website + browser dashboard", "done": have("docs/index.html") and have("docs/app.html"), "detail": "landing page + this app"},
         {"name": "Real vision-model run (Claude)", "done": bool(model_runs),
          "detail": ", ".join(r["name"] for r in model_runs) or "needs an API key: see README"},
         {"name": "Public GitHub repo + live dashboard", "done": True, "detail": "github.com/RayonBiswas/visual-task-factory"},

@@ -100,7 +100,7 @@ A wrong answer that equals one of these gets that label, with no human annotatio
 
 ## Browser dashboard
 
-`docs/index.html` is a self-contained web dashboard (no server, no build tools, no internet needed):
+The website has two parts, both plain HTML with no build step: a product page (`docs/index.html`: what it is, how it works, an interactive demo, task families, validation, results, quick start, FAQ) and the app (`docs/app.html`), a self-contained dashboard:
 
 | Tab | What you can do |
 |---|---|
@@ -117,7 +117,7 @@ answer change), quiz streaks, confetti and an optional 20-second timer, three wa
 (side by side, swipe slider, blink), dark mode, an animations on/off switch (it also follows the system's
 reduced-motion setting), and keyboard shortcuts (press `?`).
 
-Open it: double-click `docs/index.html`, or serve it with `python -m http.server -d docs` and visit
+Open it: double-click `docs/index.html` (or `docs/app.html` for the dashboard), or serve it with `python -m http.server -d docs` and visit
 `http://localhost:8000`. After generating a package or running an evaluation, refresh the data with
 `python tools/build_site.py`.
 
@@ -163,7 +163,8 @@ vtf/eval/backends.py   Claude (Anthropic SDK), oracle, random, blind-majority
 vtf/eval/harness.py    runner, see-or-think split, pair scoring, error taxonomy, reports
 samples/package-v1/    573 tasks over 140 images (seed 2026) with validation + verify logs
 runs/                  baseline runs, selftest log, pytest log
-docs/                  browser dashboard (index.html, app.js, style.css, data.js, images/),
+docs/                  website: product page (index.html, site.css, site.js) + app (app.html, app.js,
+                       style.css), shared data.js and images/,
                        brainstorm.md (design research), DECK.md, DEMO_VIDEO.md, gallery.png
 tools/build_site.py    rebuilds docs/data.js from the package, runs and git history
 ```

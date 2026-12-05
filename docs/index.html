@@ -1,276 +1,226 @@
 <!DOCTYPE html>
 <html lang="en">
-<script>try{var t=localStorage.getItem("vtf-theme");if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem("vtf-motion")==="off")document.documentElement.classList.add("still")}catch(e){}</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Visual Task Factory: live dashboard</title>
+<title>Visual Task Factory: benchmarks AI can't memorise</title>
+<meta name="description" content="Visual Task Factory makes unlimited circuit-diagram questions with answers checked by exact math, and shows whether an AI model failed to see or failed to think.">
+<meta property="og:title" content="Visual Task Factory">
+<meta property="og:description" content="Unlimited, solver-verified visual reasoning tasks from circuit diagrams. Innodata AI Hackathon 2026, Track 2.">
+<meta property="og:image" content="gallery.png">
+<script>try{var t=localStorage.getItem("vtf-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
-<meta name="description" content="Visual Task Factory: AI test questions made from circuit diagrams, with answers checked by exact math.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 <div id="scrollbar" aria-hidden="true"></div>
-<header>
-  <svg class="traces" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g class="wires">
-      <path id="w1" d="M0 28H180V72H430V36H690V92H940V48H1200"/>
-      <path id="w2" d="M0 104H120V58H360V112H610V64H860V108H1060V30H1200"/>
-      <path id="w3" d="M260 0V44H520V128"/><path id="w4" d="M780 0V26H1010V130"/>
-    </g>
-    <g class="pulses"><use href="#w1"/><use href="#w2" style="animation-delay:-2.1s"/><use href="#w3" style="animation-delay:-1s"/><use href="#w4" style="animation-delay:-3.2s"/></g>
-    <g class="nodes"><circle cx="180" cy="72" r="4"/><circle cx="430" cy="36" r="4"/><circle cx="690" cy="92" r="4"/><circle cx="360" cy="112" r="4"/><circle cx="860" cy="108" r="4"/><circle cx="520" cy="44" r="4"/><circle cx="1010" cy="48" r="4"/></g>
-  </svg>
-  <div class="brand">
-    <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 32 32" width="28" height="28"><path d="M2 16h7l2-6 3 12 3-12 3 12 2-6h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
-    </div>
-    <div>
-      <h1>Visual Task Factory</h1>
-      <p class="sub">Innodata AI Hackathon 2026 · Track 2 · <span id="typer">circuit diagrams with solver-verified answers</span><span class="caret" aria-hidden="true"></span></p>
-    </div>
-    <div class="tools">
-      <button id="t-theme" class="tool" title="Dark / light (T)" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
-      <button id="t-motion" class="tool" title="Animations on / off (M)" aria-pressed="true">Motion</button>
-      <button id="t-help" class="tool" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Visual Task Factory home">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22"><path d="M2 16h7l2-6 3 12 3-12 3 12 2-6h8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
+      <span>Visual Task Factory</span>
+    </a>
+    <nav class="links" id="links" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#demo">Demo</a><a href="#families">Tasks</a><a href="#trust">Validation</a><a href="#results">Results</a><a href="#start">Get started</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="icon-btn" id="theme" aria-label="Toggle dark mode" title="Dark / light"><span class="sun">☀</span><span class="moon">☾</span></button>
+      <a class="btn ghost sm hide-sm" href="https://github.com/RayonBiswas/visual-task-factory">GitHub</a>
+      <a class="btn sm" href="app.html">Open the app</a>
+      <button class="icon-btn menu" id="menu" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
-  <nav id="tabs" role="tablist">
-    <span id="ink" aria-hidden="true"></span>
-    <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
-    <button role="tab" data-tab="explore">Explore tasks</button>
-    <button role="tab" data-tab="quiz">Try it yourself</button>
-    <button role="tab" data-tab="pairs">Minimal pairs</button>
-    <button role="tab" data-tab="validation">Validation</button>
-    <button role="tab" data-tab="eval">Evaluation</button>
-  </nav>
 </header>
 
-<main>
-  <!-- OVERVIEW -->
-  <section id="overview" class="tab active">
-    <div class="hero">
-      <div class="hero-text">
-        <h2 class="hero-title">Can AI really read a circuit diagram?</h2>
-        <p class="hero-lede">We draw thousands of circuit diagrams, work out every answer with exact math, and ask AI models about them.
-          When a model gets one wrong, we can tell whether it <b>misread the picture</b> or <b>got the reasoning wrong</b>.</p>
-        <div class="hero-cta">
-          <button class="btn big" data-go="quiz">Try the quiz</button>
-          <button class="btn ghost big" data-go="explore">Browse all tasks</button>
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <svg class="traces" viewBox="0 0 1400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g class="wires"><path id="h1" d="M0 120H260V300H560V180H900V420H1180V240H1400"/><path id="h2" d="M0 560H180V400H420V620H760V500H1040V640H1400"/><path id="h3" d="M640 0V140H820V700"/></g>
+      <g class="pulses"><use href="#h1"/><use href="#h2" style="animation-delay:-2.4s"/><use href="#h3" style="animation-delay:-1.2s"/></g>
+    </svg>
+    <div class="wrap hero-in">
+      <div class="hero-copy reveal">
+        <span class="pill"><span class="dot"></span>Innodata AI Hackathon 2026 · Track 2</span>
+        <h1>Benchmarks AI can't memorise.</h1>
+        <p class="lede">Visual Task Factory makes endless circuit-diagram questions, works out every answer with exact math, and tells you whether a model <b>failed to see</b> or <b>failed to think</b>.</p>
+        <div class="cta">
+          <a class="btn lg" href="app.html#/quiz">Try it in your browser</a>
+          <a class="btn ghost lg" href="#start">Run it yourself</a>
         </div>
+        <p class="fine">Free and open source · Runs on a laptop CPU · No hand labelling</p>
       </div>
-      <button class="hero-pic" id="hero-pic" aria-label="Open this task"><img id="hero-img" alt="A generated circuit diagram"><span id="hero-cap"></span></button>
+      <div class="hero-shot reveal" style="--d:.15s">
+        <div class="window">
+          <div class="bar"><i></i><i></i><i></i><span id="shot-id">task</span></div>
+          <div class="canvas"><img id="shot-img" alt="A generated circuit diagram"></div>
+          <p class="q" id="shot-q"></p>
+        </div>
+        <div class="chip c1"><span class="ok">✓</span><div><b>Answer verified</b><span id="chip-a"></span></div></div>
+        <div class="chip c2"><span class="warn">⇆</span><div><b>Minimal pair</b><span id="chip-p"></span></div></div>
+        <div class="chip c3"><span class="bad">!</span><div><b>Mistake diagnosed</b><span id="chip-d">value misread ×10</span></div></div>
+      </div>
     </div>
-    <div id="kpis" class="kpis"></div>
-    <div class="card play">
-      <h2>Play with it: why these pictures are hard</h2>
-      <p class="muted small">Two tiny versions of what the factory makes. Touch them and watch the verified answer change.</p>
-      <div class="play-grid">
-        <div class="demo">
+  </section>
+
+  <!-- NUMBERS -->
+  <section class="stats wrap reveal" aria-label="Key numbers">
+    <div><b data-count id="s-tasks">573</b><span>verified tasks in the sample</span></div>
+    <div><b data-count id="s-img">140</b><span>diagrams, rebuilt byte for byte</span></div>
+    <div><b>0</b><span>human labels needed</span></div>
+    <div><b data-count id="s-faults">21/21</b><span>injected faults caught</span></div>
+    <div><b data-count id="s-sec">5 s</b><span>to make them all on a CPU</span></div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="band" id="why">
+    <div class="wrap">
+      <div class="head reveal"><h2>Static benchmarks stop telling the truth</h2><p>Three problems with today's visual tests, and what we do instead.</p></div>
+      <div class="grid3">
+        <article class="card reveal"><span class="num">1</span><h3>They leak into training</h3><p>Once a test set is online, the next model has probably seen it. <b>We generate fresh tasks from a seed</b>, so there's always a set no model has seen.</p></article>
+        <article class="card reveal" style="--d:.08s"><span class="num">2</span><h3>Human labels are slow and wrong</h3><p>Annotators miss a dot or misread "47" as "470". <b>Our answers come from exact solvers</b>: fractions, logic simulation, graph connectivity.</p></article>
+        <article class="card reveal" style="--d:.16s"><span class="num">3</span><h3>One score hides why</h3><p>"62% accurate" says nothing about the cause. <b>We ask from the image and from text</b>, and name each wrong answer's mistake.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="band alt" id="how">
+    <div class="wrap">
+      <div class="head reveal"><h2>How it works</h2><p>One seed in, a validated task package out. Every step is automatic and repeatable.</p></div>
+      <ol class="steps reveal">
+        <li><span class="ic">◇</span><b>Sample</b><p>Draw a random scene from a seed at a chosen difficulty.</p></li>
+        <li><span class="ic">✎</span><b>Render</b><p>Draw the diagram and record where every label sits.</p></li>
+        <li><span class="ic">=</span><b>Solve</b><p>Compute the true answer exactly from the scene, never from pixels.</p></li>
+        <li><span class="ic">✓</span><b>Validate</b><p>Seven gates reject anything ambiguous, duplicated or unrepeatable.</p></li>
+        <li><span class="ic">⇆</span><b>Pair</b><p>Change one detail so the answer must flip.</p></li>
+        <li><span class="ic">◎</span><b>Diagnose</b><p>Ask a model, grade it, and name the mistake it made.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="band" id="demo">
+    <div class="wrap">
+      <div class="head reveal"><h2>See why these pictures are hard</h2><p>One pixel-sized detail changes the answer. Try it.</p></div>
+      <div class="grid2">
+        <div class="card demo reveal">
           <svg id="d-net" viewBox="0 0 300 190" role="img" aria-label="Two wires crossing">
             <path class="dw" d="M30 70H270"/><path class="dw" d="M150 20V170"/><path class="dw" d="M150 170H270"/>
             <circle class="term" cx="30" cy="70" r="6"/><circle class="term" cx="270" cy="70" r="6"/><circle class="term" cx="270" cy="170" r="6"/>
             <text x="14" y="56">A</text><text x="276" y="56">C</text><text x="280" y="175">B</text>
-            <circle id="d-hit" cx="150" cy="70" r="26" class="hit"/><circle id="d-dot" cx="150" cy="70" r="7" class="dot"/>
-            <circle id="d-ring" cx="150" cy="70" r="16" class="ring"/>
+            <circle id="d-hit" cx="150" cy="70" r="26" class="hit"/><circle id="d-dot" cx="150" cy="70" r="7" class="jdot"/><circle cx="150" cy="70" r="16" class="ring"/>
           </svg>
-          <p class="demo-q">Is <b>A</b> connected to <b>B</b>?</p>
-          <p class="demo-a" id="d-net-a"></p>
-          <p class="hint">Tap the crossing to add or remove the dot.</p>
+          <h3>Is A connected to B?</h3>
+          <p class="ans" id="d-net-a"></p>
+          <p class="hint">Tap the crossing to add or remove the junction dot.</p>
         </div>
-        <div class="demo">
+        <div class="card demo reveal" style="--d:.08s">
           <svg id="d-res" viewBox="0 0 300 190" role="img" aria-label="Two resistors"></svg>
-          <div class="demo-ctl">
-            <div class="seg small" role="group" aria-label="Connection"><button data-c="s" aria-pressed="true">Series</button><button data-c="p" aria-pressed="false">Parallel</button></div>
-            <label class="slide">R2 <input id="d-r2" type="range" min="10" max="470" step="1" value="47"><output id="d-r2v">47 Ω</output></label>
+          <div class="ctl">
+            <div class="seg" role="group" aria-label="Connection"><button data-c="s" aria-pressed="true">Series</button><button data-c="p" aria-pressed="false">Parallel</button></div>
+            <label class="slide">R2 <input id="d-r2" type="range" min="10" max="470" value="47"><output id="d-r2v">47 Ω</output></label>
           </div>
-          <p class="demo-q">Equivalent resistance between <b>A</b> and <b>B</b>?</p>
-          <p class="demo-a" id="d-res-a"></p>
-          <p class="hint">A model that reads "47" as "470" is off by almost 10 times. We label that mistake automatically.</p>
-        </div>
-      </div>
-    </div>
-    <div class="grid2">
-      <div class="card">
-        <h2>Build progress</h2>
-        <p class="muted small">Each item is checked against real files in the repository when the page is built, not ticked by hand.</p>
-        <div id="progressbar" class="pbar"><div></div></div>
-        <ul id="progress" class="checklist"></ul>
-      </div>
-      <div class="card">
-        <h2>How it works</h2>
-        <ol class="flow">
-          <li><b>Sample</b> a scene spec from a seed at a target difficulty</li>
-          <li><b>Render</b> the diagram (every label's box recorded)</li>
-          <li><b>Solve</b> exactly from the spec: fractions, boolean simulation, union-find</li>
-          <li><b>Validate</b> with 7 gates; failures are rejected and logged</li>
-          <li><b>Pair</b>: one visual change that must flip the answer</li>
-          <li><b>Evaluate</b> a model from image, image + text, and text only</li>
-          <li><b>Diagnose</b> wrong answers against solver-computed mistakes</li>
-        </ol>
-        <h2 class="mt">Recent changes</h2>
-        <ul id="commits" class="commits"></ul>
-      </div>
-    </div>
-    <div class="card">
-      <h2>One sample per family</h2>
-      <div id="samples" class="samples"></div>
-    </div>
-  </section>
-
-  <!-- EXPLORE -->
-  <section id="explore" class="tab">
-    <div class="card filters">
-      <label>Family <select id="f-family"><option value="">all</option></select></label>
-      <label>Skill <select id="f-skill"><option value="">all</option></select></label>
-      <label>Difficulty <select id="f-diff">
-        <option value="">all</option><option value="0-0.33">easy (0–0.33)</option>
-        <option value="0.33-0.66">medium (0.33–0.66)</option><option value="0.66-1.01">hard (0.66–1)</option></select></label>
-      <label>Show <select id="f-kind"><option value="">all tasks</option><option value="base">base only</option><option value="pair">pair variants only</option></select></label>
-      <label class="grow">Search <input id="f-q" type="search" placeholder="question text, e.g. junction, mA, G3"></label>
-      <span id="f-count" class="muted"></span>
-      <button id="surprise" class="btn ghost" type="button" title="Open a random task (S)">Surprise me</button>
-    </div>
-    <div id="grid" class="taskgrid"></div>
-    <div class="center"><button id="more" class="btn ghost">Show more</button></div>
-  </section>
-
-  <!-- QUIZ -->
-  <section id="quiz" class="tab">
-    <div class="card quiz">
-      <div class="quiz-head">
-        <div>
-          <h2>Can you beat the baselines?</h2>
-          <p class="muted small">Answer like a vision model would. Graded by the same rules as the Python grader (numbers within the task's tolerance, kΩ understood).</p>
-        </div>
-        <div class="quiz-controls">
-          <select id="q-family"><option value="">any family</option></select>
-          <select id="q-diff"><option value="">any difficulty</option><option value="0-0.33">easy</option><option value="0.33-0.66">medium</option><option value="0.66-1.01">hard</option></select>
-          <label class="switch" title="20 seconds per question"><input type="checkbox" id="q-timer"><span class="knob"></span>Timer</label>
-          <span id="q-streak" class="streak" title="Correct answers in a row">streak 0</span>
-          <span id="q-score" class="score">0 / 0</span>
-        </div>
-      </div>
-      <div class="quiz-body">
-        <div class="quiz-img"><div id="q-clock" class="clock"><div></div></div><img id="q-img" alt="task image"></div>
-        <div class="quiz-side">
-          <div class="tags" id="q-tags"></div>
-          <p id="q-text" class="question"></p>
-          <form id="q-form" autocomplete="off">
-            <input id="q-input" placeholder="Your answer" aria-label="Your answer">
-            <button class="btn" type="submit">Check</button>
-            <button class="btn ghost" type="button" id="q-skip">Skip</button>
-          </form>
-          <div id="q-result" class="result" aria-live="polite"></div>
-          <p id="q-baselines" class="muted small"></p>
+          <h3>Resistance between A and B?</h3>
+          <p class="ans" id="d-res-a"></p>
+          <p class="hint">Read "47" as "470" and you're off by nearly 10×. We label that mistake automatically.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- PAIRS -->
-  <section id="pairs" class="tab">
-    <div class="card">
-      <h2>Minimal pairs</h2>
-      <p class="muted small">Each variant changes one visual detail. The validator keeps a pair only if the change flips at least one answer. A model gets pair credit only when it answers both images right.</p>
-      <div class="pairnav">
-        <button class="btn ghost" id="p-prev">‹ Previous</button>
-        <span id="p-pos" class="muted"></span>
-        <button class="btn ghost" id="p-next">Next ›</button>
-      </div>
-      <div class="pairbar">
-        <p id="p-change" class="change"></p>
-        <div class="seg" role="group" aria-label="Compare mode">
-          <button data-mode="side" aria-pressed="true">Side by side</button><button data-mode="slide" aria-pressed="false">Slider</button><button data-mode="blink" aria-pressed="false">Blink</button>
-        </div>
-      </div>
-      <div id="p-stack" class="pstack" hidden>
-        <img id="p-sa" alt="original"><img id="p-sb" alt="variant"><div class="pline"></div>
-        <span class="plab l">Original</span><span class="plab r">Variant</span>
-        <input id="p-range" type="range" min="0" max="100" value="50" aria-label="Slide between original and variant">
-      </div>
-      <div class="pairgrid" id="p-side">
-        <figure><figcaption>Original</figcaption><img id="p-a" alt="original"></figure>
-        <figure><figcaption>Variant</figcaption><img id="p-b" alt="variant"></figure>
-      </div>
-      <table class="tbl" id="p-table"></table>
+  <!-- FAMILIES -->
+  <section class="band alt" id="families">
+    <div class="wrap">
+      <div class="head reveal"><h2>Three task families, one plug-in contract</h2><p>Each family brings its own drawing, solver and list of typical mistakes. Adding a fourth takes one file.</p></div>
+      <div class="grid3" id="fam"></div>
     </div>
   </section>
 
-  <!-- VALIDATION -->
-  <section id="validation" class="tab">
-    <div class="grid2">
-      <div class="card"><h2>Gates</h2><table class="tbl" id="v-gates"></table><div id="v-summary" class="small muted"></div></div>
-      <div class="card"><h2>Difficulty spread</h2><div id="v-hist" class="hist"></div><h2 class="mt">Skills</h2><div id="v-skills"></div></div>
+  <!-- TRUST -->
+  <section class="band" id="trust">
+    <div class="wrap split">
+      <div class="reveal">
+        <h2>Every task is checked before it ships</h2>
+        <p class="lede sm">An ambiguous image is worse than no image. Seven gates check every scene, and we test the gates themselves by breaking things on purpose.</p>
+        <ul class="ticks" id="gates"></ul>
+      </div>
+      <div class="card proof reveal" style="--d:.1s">
+        <h3>Proof, not promises</h3>
+        <div class="meter"><span>Validator selftest</span><b id="p-self">21/21</b><div class="track"><i id="p-self-bar"></i></div><small>one deliberate fault per gate, per family: all caught</small></div>
+        <div class="meter"><span>Rebuilt from seed</span><b id="p-ver">140/140</b><div class="track"><i id="p-ver-bar"></i></div><small>every image byte-identical when regenerated</small></div>
+        <div class="meter"><span>Automated tests</span><b id="p-tests">20</b><div class="track"><i style="--w:100%"></i></div><small>solvers, grader, gates, diagnosis, dashboard data</small></div>
+        <a class="link" href="app.html#/validation">See every gate and log →</a>
+      </div>
     </div>
-    <div class="card"><h2>Validator self-test (fault injection)</h2>
-      <p class="muted small">One known fault per gate is injected into each real family; the matching gate must reject it. The control row must pass.</p>
-      <div id="v-selftest" class="grid3"></div></div>
-    <div class="card"><h2>Answer balance per question template</h2>
-      <p class="muted small">If one answer dominates a template, a model could guess it without looking. The blind baseline below always answers the majority.</p>
-      <table class="tbl" id="v-balance"></table></div>
   </section>
 
-  <!-- EVAL -->
-  <section id="eval" class="tab">
-    <div class="card" id="e-banner"></div>
-    <div class="card"><h2>Accuracy by backend</h2><div id="e-overall"></div></div>
-    <div class="grid2">
-      <div class="card"><h2>By family (image condition)</h2><div id="e-family"></div></div>
-      <div class="card"><h2>By skill (image condition)</h2><div id="e-skill"></div></div>
+  <!-- RESULTS -->
+  <section class="band alt" id="results">
+    <div class="wrap split">
+      <div class="reveal">
+        <h2>Hard to guess, easy to grade</h2>
+        <p class="lede sm">Blind guessing gets about a quarter right, so a high score has to come from actually reading the diagram. The grader accepts any correct form: "68.5", "137/2 Ω" or "0.0685 kΩ".</p>
+        <p class="note" id="model-note"></p>
+        <a class="btn ghost" href="app.html#/eval">Open the evaluation</a>
+      </div>
+      <div class="card reveal" style="--d:.1s"><h3>Accuracy on the sample package</h3><div id="bars" class="bars"></div><p class="fine">Image condition, all 573 tasks.</p></div>
     </div>
-    <div class="grid2">
-      <div class="card"><h2>See or think?</h2><div id="e-sot"></div></div>
-      <div class="card"><h2>Error taxonomy</h2><div id="e-dx"></div></div>
+  </section>
+
+  <!-- START -->
+  <section class="band" id="start">
+    <div class="wrap">
+      <div class="head reveal"><h2>Run it yourself in a minute</h2><p>Python 3.10+, one dependency (Pillow). No GPU, no API key needed for the full pipeline.</p></div>
+      <div class="code reveal">
+        <div class="code-bar"><span>terminal</span><button class="copy" id="copy">Copy</button></div>
+<pre id="code"><code>git clone https://github.com/RayonBiswas/visual-task-factory
+cd visual-task-factory
+pip install -e ".[dev]"
+
+vtf generate --out out/pkg -n 30 --seed 2026   # ~5 s, validated package
+vtf verify out/pkg                              # rebuild every image from its seed
+vtf selftest                                    # break each gate on purpose
+vtf eval out/pkg --backend claude --conditions image text   # needs ANTHROPIC_API_KEY</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="band alt" id="faq">
+    <div class="wrap narrow">
+      <div class="head reveal"><h2>Questions</h2></div>
+      <details class="reveal"><summary>How do you know the answers are right?</summary><p>They never come from the image or from a model. Each family keeps the scene as data and solves it exactly: rational arithmetic for resistor networks, boolean simulation for logic, union-find for wiring. The image is drawn from the same data and checked to show exactly the labels the data implies.</p></details>
+      <details class="reveal"><summary>What is a minimal pair?</summary><p>Two diagrams that differ by one detail, such as one resistor value, one input bit or one junction dot, where the change must flip an answer. A model only gets credit if it answers both correctly, so it can't score by recognising the general picture.</p></details>
+      <details class="reveal"><summary>How do you tell "can't see" from "can't think"?</summary><p>Each task can be asked from the image, from the image plus an exact text description, and from the text alone. Right from text but wrong from the image means a perception failure; wrong from both means a reasoning failure.</p></details>
+      <details class="reveal"><summary>Which models can it test?</summary><p>Claude through the official Anthropic SDK is built in, alongside offline baselines (oracle, random, blind majority). Any other model is one small backend class.</p></details>
+      <details class="reveal"><summary>Can it make other kinds of images?</summary><p>Yes. A family is a plug-in with a sampler, renderer, solver and mistake list; the factory gives it validation, packaging, evaluation and reporting for free.</p></details>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap final-in reveal">
+      <h2>Put a model to the test.</h2>
+      <div class="cta"><a class="btn lg light" href="app.html#/quiz">Try the quiz</a><a class="btn ghost lg light-ghost" href="app.html#/explore">Browse all tasks</a></div>
     </div>
   </section>
 </main>
 
-<div id="modal" class="modal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="m-title">
-    <button class="close" id="m-close" aria-label="Close">×</button>
-    <div class="m-nav"><button id="m-prev" class="btn ghost" aria-label="Previous task">‹</button><span id="m-pos" class="muted small"></span><button id="m-next" class="btn ghost" aria-label="Next task">›</button></div>
-    <div class="modal-grid">
-      <div class="modal-img"><img id="m-img" alt="task image"></div>
-      <div class="modal-side">
-        <div class="tags" id="m-tags"></div>
-        <h3 id="m-title"></h3>
-        <button class="btn" id="m-reveal">Reveal verified answer</button>
-        <div id="m-answer" class="answer" hidden></div>
-        <div id="m-others"></div>
-        <details><summary>Exact scene description (text-only condition)</summary><p id="m-text" class="mono small"></p></details>
-        <details><summary>Provenance</summary><div id="m-prov" class="mono small"></div></details>
-      </div>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><span class="brand small"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="18" height="18"><path d="M2 16h7l2-6 3 12 3-12 3 12 2-6h8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg></span>Visual Task Factory</span>
+      <p class="fine">Built by Rayon Biswas for the Innodata AI Hackathon 2026, Track 2: Visual Problem &amp; Model Evaluation.</p></div>
+    <div class="cols">
+      <div><b>Product</b><a href="app.html">Open the app</a><a href="app.html#/quiz">Quiz</a><a href="app.html#/pairs">Minimal pairs</a></div>
+      <div><b>Project</b><a href="https://github.com/RayonBiswas/visual-task-factory">GitHub</a><a href="https://github.com/RayonBiswas/visual-task-factory#readme">README</a><a href="DECK.md">Deck text</a></div>
     </div>
   </div>
-</div>
-
-<footer>
-  <span id="built"></span> · <a href="https://github.com/RayonBiswas/visual-task-factory">Code on GitHub</a> · <a href="DECK.md">Deck text</a> · <a href="brainstorm.md">Design research</a>
 </footer>
-
-<div id="help" class="modal" hidden>
-  <div class="modal-box help-box" role="dialog" aria-modal="true" aria-labelledby="h-title">
-    <button class="close" data-close aria-label="Close">×</button>
-    <h3 id="h-title">Keyboard shortcuts</h3>
-    <table class="tbl keys">
-      <tr><td><kbd>1</kbd>–<kbd>6</kbd></td><td>switch tabs</td></tr>
-      <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>previous / next task or pair</td></tr>
-      <tr><td><kbd>S</kbd></td><td>surprise me: open a random task</td></tr>
-      <tr><td><kbd>/</kbd></td><td>search tasks</td></tr>
-      <tr><td><kbd>B</kbd></td><td>blink compare on the Minimal pairs tab</td></tr>
-      <tr><td><kbd>T</kbd> / <kbd>M</kbd></td><td>dark mode / animations on or off</td></tr>
-      <tr><td><kbd>Enter</kbd></td><td>check answer, then next question (quiz)</td></tr>
-      <tr><td><kbd>Esc</kbd></td><td>close</td></tr>
-    </table>
-  </div>
-</div>
-<button id="totop" class="totop" aria-label="Back to top" title="Back to top">↑</button>
-<canvas id="confetti" aria-hidden="true"></canvas>
-<div id="toast" role="status" aria-live="polite"></div>
+<button id="totop" class="totop" aria-label="Back to top">↑</button>
 
 <script src="data.js"></script>
-<script src="app.js"></script>
+<script src="site.js"></script>
 </body>
 </html>

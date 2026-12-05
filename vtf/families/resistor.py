@@ -167,7 +167,8 @@ class ResistorNetwork(Family):
         n = sum(1 for _ in _resistors(spec["tree"]))
         d = _depth(spec["tree"])
         f = {"resistors": n, "nesting_depth": d, "mixed_units": bool(spec["kilo"])}
-        score = min(1.0, 0.08 * n + 0.12 * d + (0.1 if spec["kilo"] else 0))
+        score = 0.5 * (n - 2) / 8 + 0.35 * (d - 1) / 3 + (0.15 if spec["kilo"] else 0)
+        score = max(0.0, min(1.0, score))
         return round(score, 3), f
 
     def render(self, spec: dict, path: str) -> dict:

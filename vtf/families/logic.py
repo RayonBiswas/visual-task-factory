@@ -161,7 +161,9 @@ class LogicCircuit(Family):
                   if sum(s in g["in"] for g in spec["gates"]) > 1)
         f = {"gates": n, "depth": depth, "inputs": len(spec["inputs"]), "fanout_nodes": fan,
              "type_labels_shown": spec["show_types"]}
-        score = min(1.0, 0.07 * n + 0.08 * depth + 0.04 * fan + (0 if spec["show_types"] else 0.2))
+        score = (0.3 * (n - 2) / 8 + 0.3 * (depth - 1) / 7 + 0.15 * min(fan, 3) / 3
+                 + (0 if spec["show_types"] else 0.25))
+        score = max(0.0, min(1.0, score))
         return round(score, 3), f
 
     # ------------------------------------------------------------ render

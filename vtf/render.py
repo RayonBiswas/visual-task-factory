@@ -11,7 +11,9 @@ from functools import lru_cache
 
 from PIL import Image, ImageDraw, ImageFont
 
-FONT_DIRS = ["/usr/share/fonts/truetype/dejavu", "C:/Windows/Fonts", "/Library/Fonts"]
+# The DejaVu fonts ship inside the package (vtf/fonts, free licence in LICENSE-DejaVu.txt), so every image is
+# byte-identical on Linux, Windows and macOS. System folders are only a fallback.
+FONT_DIRS = [os.path.join(os.path.dirname(__file__), "fonts"), "/usr/share/fonts/truetype/dejavu", "C:/Windows/Fonts", "/Library/Fonts"]
 
 
 @lru_cache(maxsize=32)
@@ -24,7 +26,8 @@ def font(size: int, bold: bool = False, mono: bool = False):
         for n in names:
             p = os.path.join(d, n)
             if os.path.exists(p):
-                return ImageFont.truetype(p, size)
+                # BASIC layout: identical glyph placement whether or not the optional raqm library is installed
+                return ImageFont.truetype(p, size, layout_engine=ImageFont.Layout.BASIC)
     return ImageFont.load_default(size)
 
 

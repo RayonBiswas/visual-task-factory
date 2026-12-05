@@ -1,0 +1,7 @@
+.git
+.venv
+**/__pycache__
+out
+runs
+docs
+*.check.png

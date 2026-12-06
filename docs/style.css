@@ -360,7 +360,6 @@ html[data-theme="dark"] .tag { color: #f3c4a3; } html[data-theme="dark"] .hero-p
 .hero-pic img { transition: opacity .3s ease; } .hero-pic img.out { transform: none; }
 
 /* ---------- dark mode contrast fixes: light accent needs dark text */
-html[data-theme="dark"] .btn:not(.ghost), html[data-theme="dark"] .seg button[aria-pressed="true"] { color: #1c1a17; }
 html[data-theme="dark"] figure figcaption { color: #5c564d; }
 
 /* ---------- evaluate an AI (live-eval.js) */
@@ -409,3 +408,12 @@ html[data-theme="dark"] figure figcaption { color: #5c564d; }
 .res-row .q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .res-row .dx { color: var(--bad); }
 @media (max-width: 860px) { .res-row { grid-template-columns: 54px 18px 1fr; } .res-row > .small { grid-column: 3; } }
 .drop-empty[hidden], .drop-set[hidden] { display: none; }
+
+/* ---------- dark mode buttons: same deep orange as light mode with white text (white on #b4572a = 4.84:1, WCAG AA) */
+html[data-theme="dark"] { --btn: #b4572a; --btn-hover: #c2602b; }
+html[data-theme="dark"] .btn:not(.ghost) { background: var(--btn); border-color: var(--btn); color: #fff; }
+html[data-theme="dark"] .btn:not(.ghost):hover { background: var(--btn-hover); border-color: var(--btn-hover); filter: none; }
+html[data-theme="dark"] .seg button[aria-pressed="true"] { background: var(--btn); color: #fff; }
+html[data-theme="dark"] .btn.ghost { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+html[data-theme="dark"] .totop { background: var(--btn); color: #fff; }
+html[data-theme="dark"] .pstack .pline::after { background: var(--btn); color: #fff; }

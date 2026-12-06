@@ -29,7 +29,6 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 /* buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: 99px; border: 1.5px solid var(--accent); background: var(--accent); color: #fff; font: 500 15px Inter, sans-serif; text-decoration: none; cursor: pointer; transition: transform .2s var(--ease), box-shadow .25s, background .2s; }
-html[data-theme="dark"] .btn { color: #1c1a17; }
 .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(180,87,42,.25); }
 .btn:active { transform: scale(.97); }
 .btn.ghost { background: transparent; color: var(--accent); }
@@ -281,5 +280,12 @@ html { scroll-behavior: auto; }
 /* ---------- dark mode contrast fixes */
 html[data-theme="dark"] .btn.ghost { color: var(--accent); }
 html[data-theme="dark"] .btn.light-ghost { color: #fff; }
-html[data-theme="dark"] .seg button[aria-pressed="true"] { color: #1c1a17; }
 html[data-theme="dark"] .chip .ok { background: #12291f; } html[data-theme="dark"] .chip .warn { background: #33270f; } html[data-theme="dark"] .chip .bad { background: #3a1a15; }
+
+/* ---------- dark mode buttons: same deep orange as light mode with white text (white on #b4572a = 4.84:1, WCAG AA) */
+html[data-theme="dark"] { --btn: #b4572a; --btn-hover: #c2602b; }
+html[data-theme="dark"] .btn:not(.ghost):not(.light):not(.light-ghost) { background: var(--btn); border-color: var(--btn); color: #fff; }
+html[data-theme="dark"] .btn:not(.ghost):not(.light):not(.light-ghost):hover { background: var(--btn-hover); border-color: var(--btn-hover); }
+html[data-theme="dark"] .seg button[aria-pressed="true"] { background: var(--btn); color: #fff; }
+html[data-theme="dark"] .btn.ghost { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
+html[data-theme="dark"] .totop { background: var(--btn); color: #fff; }

@@ -23,7 +23,7 @@
       <span>Visual Task Factory</span>
     </a>
     <nav class="links" id="links" aria-label="Sections">
-      <a href="#how">How it works</a><a href="#demo">Demo</a><a href="#families">Tasks</a><a href="#trust">Validation</a><a href="#results">Results</a><a href="#start">Get started</a>
+      <a href="#brief">The brief</a><a href="#how">How it works</a><a href="#demo">Demo</a><a href="#families">Tasks</a><a href="#trust">Validation</a><a href="#results">Results</a><a href="#start">Get started</a>
     </nav>
     <div class="nav-cta">
       <button class="icon-btn" id="theme" aria-label="Toggle dark mode" title="Dark / light"><span class="sun">☀</span><span class="moon">☾</span></button>
@@ -72,6 +72,97 @@
     <div><b>0</b><span>human labels needed</span></div>
     <div><b data-count id="s-faults">21/21</b><span>injected faults caught</span></div>
     <div><b data-count id="s-sec">5 s</b><span>to make them all on a CPU</span></div>
+  </section>
+
+  <!-- THE BRIEF, ANSWERED -->
+  <section class="band brief" id="brief">
+    <div class="wrap">
+      <div class="head reveal"><p class="eyebrow">Innodata AI Hackathon · Track 2</p><h2>The brief, answered</h2>
+        <p>Every requirement in the Track 2 problem statement, in its own words, with our answer and where to check it. Type a question, or open any row.</p></div>
+      <div class="ask reveal">
+        <input id="ask" type="search" placeholder="Ask anything, e.g. “how do you check answers?” or “why do errors matter?”" aria-label="Search the answers" autocomplete="off">
+        <span id="ask-n" class="fine" aria-live="polite"></span>
+      </div>
+      <div class="req" id="req">
+        <details class="rq" open data-k="image family visual problem choose domain practical impact application real world which capabilities matter">
+          <summary><span class="tag">Requirement</span>“Choose an image family and visual-understanding problem with meaningful practical impact.”</summary>
+          <div class="rq-a"><p><b>Image family: electronic circuit schematics.</b> Three families, each a core schematic skill: <b>resistor networks</b> (read values, work out series/parallel structure), <b>logic-gate circuits</b> (recognise gate shapes and NOT bubbles, simulate inputs), and <b>wire crossings vs junctions</b> (trace which terminals are actually connected).</p>
+          <p><b>Capability tested:</b> reading a technical drawing exactly. That means small symbols, numeric labels and connectivity, not just describing the picture.</p>
+          <p class="ev">Check it: <a href="app.html#/explore">browse all 573 tasks</a> · <a href="#families">the three families</a></p></div>
+        </details>
+        <details class="rq" data-k="application supports explain the application who uses it use case users industry education design review digitise">
+          <summary><span class="tag">Requirement</span>“Explain the application your chosen problem supports.”</summary>
+          <div class="rq-a"><p>Vision-language models are now asked to read schematics in real work:</p>
+          <ul><li><b>Engineering education:</b> AI tutors that check a student's circuit homework from a photo.</li>
+          <li><b>Design review:</b> assistants that read a schematic or datasheet figure and answer “is this pin pulled up?”</li>
+          <li><b>Digitising legacy drawings:</b> turning scanned paper schematics into netlists for repair, maintenance or re-manufacture.</li>
+          <li><b>Field technicians:</b> asking an assistant about the diagram printed inside a panel or appliance.</li></ul>
+          <p>All four depend on exactly the skills our tasks isolate: reading a value, a gate type, and whether two wires touch.</p>
+          <p class="ev">Check it: <a href="https://github.com/RayonBiswas/visual-task-factory/blob/main/docs/TECHNICAL.md#1-application-and-why-errors-matter">TECHNICAL.md §1</a></p></div>
+        </details>
+        <details class="rq" data-k="why errors matter consequences cost risk failure safety wrong answer impact">
+          <summary><span class="tag">Requirement</span>“Explain why errors matter.”</summary>
+          <div class="rq-a"><p>In a schematic, one misread detail gives a confident, fluent and completely wrong answer. The mistakes we name are the ones that cost money in the real world:</p>
+          <table class="mini"><tr><th>Mistake (named automatically)</th><th>Real-world result</th></tr>
+          <tr><td><code>crossing-read-as-junction</code></td><td>Two nets merged in the netlist: a short circuit on the built board.</td></tr>
+          <tr><td><code>junction-dot-missed</code></td><td>A connection dropped: the circuit is open and doesn't work.</td></tr>
+          <tr><td><code>value-misread (×10)</code></td><td>47 Ω read as 470 Ω: wrong current, an overheated or wrongly biased part.</td></tr>
+          <tr><td><code>negation-bubble-misread</code></td><td>NAND read as AND: inverted control logic, for example an interlock that enables when it should block.</td></tr>
+          <tr><td><code>gate-shape-confusion</code>, <code>input-value-misread</code></td><td>Wrong truth table: a wrong decision downstream.</td></tr></table>
+          <p>Because the error is silent, a benchmark has to find it before users do. That is why we name each mistake instead of just counting wrong answers.</p></div>
+        </details>
+        <details class="rq" data-k="synthetic examples represent visual challenges realism realistic real schematics variation diverse difficulty hard detail small symbols images look">
+          <summary><span class="tag">Requirement</span>“Explain how your synthetic examples represent its visual challenges.”</summary>
+          <div class="rq-a"><p>Each visual challenge from real schematics is a parameter we control:</p>
+          <ul><li><b>Crossing vs junction:</b> the only difference is a dot a few pixels wide. As difficulty rises there are more crossings and proportionally fewer dots.</li>
+          <li><b>Small numeric labels:</b> E-series values (47, 470, 4.7k), so a misplaced digit or suffix changes the answer by ×10.</li>
+          <li><b>Tiny symbol details:</b> a NOT bubble turns AND into NAND. Gate shapes (OR vs XOR) differ by one curve.</li>
+          <li><b>Structure, not just symbols:</b> nested series/parallel networks and multi-level gate circuits, so the model must trace paths, not spot one label.</li>
+          <li><b>Difficulty knob:</b> grid size, nesting depth and number of gates scale from 0 to 1, and every task records its difficulty.</li></ul>
+          <p><b>Minimal pairs</b> change exactly one of these details (one value, one input bit, one dot) and must flip the answer, so each challenge is measured on its own.</p>
+          <p class="ev">Check it: <a href="app.html#/pairs">minimal pairs side by side</a> · <a href="#demo">try the dot yourself</a></p></div>
+        </details>
+        <details class="rq" data-k="automated pipeline generates synthetic images questions verifiable reference answers generation approach seed">
+          <summary><span class="tag">Requirement</span>“Build an automated pipeline that generates synthetic images, questions about those images, and verifiable reference answers.”</summary>
+          <div class="rq-a"><p>One command, no human in the loop: <code>vtf generate --seed 2026 --n 30</code>. Each scene goes <b>sample → render → solve → validate → pair</b>, and the result is a package of PNG images, <code>tasks.jsonl</code> (question, answer, type, unit, difficulty, skill) and a manifest with a SHA-256 for every file.</p>
+          <p>The sample package has <b class="js-tasks">573</b> tasks over <b class="js-img">140</b> images and builds in about <b class="js-sec">5 s</b> on a laptop CPU. Any seed gives a fresh set no model has seen.</p>
+          <p class="ev">Check it: <a href="#start">get started</a> · <a href="app.html#/explore">sample package</a></p></div>
+        </details>
+        <details class="rq" data-k="require visual understanding cannot answer without image blind baseline text only shortcut priors">
+          <summary><span class="tag">Requirement</span>“Each task must require visual understanding.”</summary>
+          <div class="rq-a"><p>The question never contains the values it asks about. They are only in the picture. We prove that the picture is needed:</p>
+          <ul><li><b>Blind baseline:</b> always giving the most common answer for each question type scores <b class="js-blind">27%</b>, and a random guess scores <b class="js-rand">18%</b>. A high score has to come from reading the image.</li>
+          <li><b>Minimal pairs:</b> the same question on two images with opposite answers. Language priors can't pass both.</li>
+          <li><b>See vs think:</b> each task is also asked with an exact text description. The image-vs-text gap shows how much of a model's failure is perception.</li></ul>
+          <p class="ev">Check it: <a href="app.html#/eval">evaluation tab</a> · <a href="#results">baselines</a></p></div>
+        </details>
+        <details class="rq" data-k="sufficient image evidence answerable ambiguous occluded clipped overlapping legible">
+          <summary><span class="tag">Requirement</span>“Provide sufficient image evidence to answer the question.”</summary>
+          <div class="rq-a"><p>Two of our seven gates exist for this. <b>Layout</b> rejects any image with overlapping or clipped labels. <b>Drawn = spec</b> checks that the image shows exactly the labels the scene implies, no more and no fewer, using the coordinates the renderer recorded. Ambiguous scenes are thrown away, not shipped.</p>
+          <p>Every image is rebuilt from its seed and must match byte for byte: <b class="js-ver">140/140</b>.</p>
+          <p class="ev">Check it: <a href="app.html#/validation">validation tab</a> · <a href="#trust">the seven gates</a></p></div>
+        </details>
+        <details class="rq" data-k="reliable method check checking answers correct verify verified grader grading solver exact ground truth labels mutation testing trust accurate">
+          <summary><span class="tag">Requirement</span>“Include a reliable method for checking the answer.”</summary>
+          <div class="rq-a"><p>Reference answers never come from pixels or a model. They come from <b>exact solvers</b> working on the scene data: rational arithmetic (no rounding) for resistor networks, boolean simulation for logic, union-find for connectivity.</p>
+          <p>The <b>grader</b> accepts any correct form (“68.5”, “137/2 Ω”, “0.0685 kΩ”, “yes”/“true”) and rejects everything else.</p>
+          <p>We <b>test the checker itself</b>: <code>vtf selftest</code> injects one deliberate fault per gate per family, and the validator caught <b class="js-self">21/21</b>. Plus <b class="js-tests">20</b> automated tests.</p>
+          <p class="ev">Check it: <a href="app.html#/validation">selftest and logs</a></p></div>
+        </details>
+        <details class="rq" data-k="frontier models model test testing possess evaluate evaluation claude gpt gemini vlm vision language results findings strengths weaknesses score accuracy">
+          <summary><span class="tag">Requirement</span>“How can we reliably test whether frontier AI models possess them?”</summary>
+          <div class="rq-a"><p><code>vtf eval</code> runs any model on a package under three conditions (image, image + text, text only), grades every reply with the exact grader, and writes a report broken down by family, skill, difficulty and named mistake. Claude is built in through the official Anthropic SDK; any other model is one small backend class.</p>
+          <p id="brief-model" class="note"></p>
+          <p class="ev">Check it: <a href="app.html#/eval">evaluation tab</a></p></div>
+        </details>
+        <details class="rq" data-k="run reproduce docker judges execute repeatability setup install one command">
+          <summary><span class="tag">For judges</span>“Can we run it ourselves?”</summary>
+          <div class="rq-a"><p>Yes, with one command: <code>docker build -t vtf . &amp;&amp; docker run --rm vtf</code>. It runs the tests, regenerates the sample package and checks it is byte-identical, verifies it, runs the fault-injection selftest and the baselines, and ends with <b>ALL CHECKS PASSED</b> (about 17 s).</p>
+          <p class="ev">Check it: <a href="https://github.com/RayonBiswas/visual-task-factory#for-judges-one-command">README: For judges</a></p></div>
+        </details>
+      </div>
+      <p class="fine none" id="ask-none">No direct match. Try “answers”, “errors”, “visual”, “models” or “docker”, or see the <a href="#faq">questions</a> below.</p>
+    </div>
   </section>
 
   <!-- PROBLEM -->

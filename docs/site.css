@@ -49,7 +49,7 @@ html[data-theme="dark"] .btn { color: #1c1a17; }
 .mark path { stroke-dasharray: 60; animation: beat 2.8s var(--ease) infinite; }
 @keyframes beat { 0% { stroke-dashoffset: 60; } 45%, 100% { stroke-dashoffset: 0; } }
 .links { display: flex; gap: 4px; margin-left: auto; }
-.links a { color: var(--muted); text-decoration: none; font-size: 14.5px; padding: 8px 12px; border-radius: 99px; transition: color .2s, background .2s; }
+.links a { white-space: nowrap; color: var(--muted); text-decoration: none; font-size: 14.5px; padding: 8px 10px; border-radius: 99px; transition: color .2s, background .2s; }
 .links a:hover, .links a.on { color: var(--ink); background: var(--bg2); }
 .nav-cta { display: flex; align-items: center; gap: 8px; }
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; position: relative; overflow: hidden; display: grid; place-items: center; font-size: 16px; }
@@ -62,7 +62,7 @@ html[data-theme="dark"] #theme .moon { transform: none; opacity: 1; }
 .menu span:first-child { top: 15px; } .menu span:last-child { top: 23px; }
 .menu[aria-expanded="true"] span:first-child { transform: translateY(4px) rotate(45deg); }
 .menu[aria-expanded="true"] span:last-child { transform: translateY(-4px) rotate(-45deg); }
-@media (max-width: 980px) {
+@media (max-width: 1120px) {
   .menu { display: grid; } .hide-sm { display: none; }
   .links { position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; gap: 0; padding: 8px max(4vw, 18px) 16px; background: var(--bg); box-shadow: 0 12px 24px rgba(0,0,0,.08); transform: translateY(-8px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .3s var(--ease); }
   .links.open { opacity: 1; transform: none; pointer-events: auto; }
@@ -252,3 +252,28 @@ details p { margin: 0 0 18px; color: var(--muted); max-width: 64ch; animation: d
 .js .reveal { transform: none; transition: opacity .5s ease; transition-delay: 0s; }
 .canvas img { transition: opacity .3s ease; } .canvas img.out { transform: none; }
 html { scroll-behavior: auto; }
+
+/* ---------- the brief, answered */
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12.5px; font-weight: 600; color: var(--accent); margin: 0 0 10px; }
+.ask { display: flex; align-items: center; gap: 14px; margin: 0 0 22px; }
+.ask input { flex: 1; font: inherit; font-size: 16px; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.ask input:focus { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 1px; }
+.req { display: grid; gap: 12px; }
+.rq { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.rq[hidden] { display: none; }
+.rq summary { cursor: pointer; list-style: none; padding: 18px 22px; font-weight: 600; font-size: 16.5px; display: flex; gap: 14px; align-items: baseline; }
+.rq summary::-webkit-details-marker { display: none; }
+.rq summary { position: relative; padding-right: 52px; }
+.rq summary::after { right: 20px; }
+.rq .tag { flex: none; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius: 99px; padding: 2px 9px; font-weight: 600; }
+.rq-a { padding: 0 22px 20px; color: var(--muted); }
+.rq-a p { margin: 0 0 10px; } .rq-a b { color: var(--ink); font-weight: 600; }
+.rq-a ul { margin: 0 0 10px; padding-left: 20px; } .rq-a li { margin: 4px 0; }
+.rq-a code { font-size: .9em; background: var(--bg2); padding: 1px 6px; border-radius: 6px; color: var(--ink); }
+.rq-a .ev { font-size: 14px; margin-top: 12px; } .rq-a .ev a { color: var(--accent); font-weight: 600; }
+.mini { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 14.5px; }
+.mini th, .mini td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.mini th { color: var(--ink); font-weight: 600; }
+.none { display: none; margin-top: 14px; } .none.show { display: block; }
+@media (max-width: 640px) { .rq summary { flex-direction: column; gap: 6px; padding-right: 44px; } .rq summary::after { right: 14px; } .mini { font-size: 13px; } }
+.nav-cta .btn { white-space: nowrap; }

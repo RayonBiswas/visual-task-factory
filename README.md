@@ -11,6 +11,8 @@ the image and never by a model. The harness tells you not only **that** a vision
 
 ![Sample tasks](docs/gallery.png)
 
+**Technical explanation** (application, why errors matter, design, validation, tools declared): [`docs/TECHNICAL.md`](docs/TECHNICAL.md)
+
 ## Why circuits
 
 Circuit diagrams are dense, rule-governed images where one pixel-level detail (a junction dot, a

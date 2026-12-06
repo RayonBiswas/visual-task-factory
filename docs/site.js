@@ -76,6 +76,41 @@
       : "<b>Vision-model results are coming.</b> The Claude backend is built and tested; the numbers appear here as soon as the first run finishes.";
   }
 
+
+  // ---------- the brief, answered: real numbers + question search
+  if (D) {
+    const m = D.manifest, pct = (x) => `${Math.round(100 * x)}%`;
+    const st = D.selftest.flatMap((s) => s.rows).filter((r) => r.gate !== "control");
+    const run = (n) => D.runs.find((r) => r.name === n);
+    const set = (c, v) => document.querySelectorAll(c).forEach((el) => (el.textContent = v));
+    set(".js-tasks", m.counts.tasks); set(".js-img", m.counts.images); set(".js-sec", `${Math.max(1, Math.round(m.seconds))} s`);
+    set(".js-self", `${st.filter((r) => r.caught).length}/${st.length}`);
+    if (D.verify) set(".js-ver", `${D.verify.ok}/${D.verify.images_checked}`);
+    if (D.pytest) set(".js-tests", D.pytest.passed);
+    const b = run("baseline-blind-majority"), r = run("baseline-random");
+    if (b) set(".js-blind", pct(b.summary.overall.image[0])); if (r) set(".js-rand", pct(r.summary.overall.image[0]));
+    const mods = D.runs.filter((x) => x.is_model);
+    $("#brief-model").innerHTML = mods.length
+      ? mods.map((x) => { const o = x.summary.overall; return `<b>${esc(x.backend)}:</b> ${Object.entries(o).map(([c, v]) => `${esc(c)} ${pct(v[0])}`).join(" · ")}`; }).join("<br>")
+      : "<b>Status:</b> the harness and the Claude backend are built and tested offline; frontier-model numbers appear here automatically after the first run.";
+  }
+  {
+    const rows = [...document.querySelectorAll("#req .rq")], box = $("#ask"), n = $("#ask-n"), none = $("#ask-none");
+    const words = (s) => s.toLowerCase().match(/[a-z0-9]+/g) || [];
+    const stop = new Set("a an the is are do does how what why which who can you your we our it of to in on for and or be with this that".split(" "));
+    const key = rows.map((el) => new Set(words(el.dataset.k))), body = rows.map((el) => new Set(words(el.textContent)));
+    const hit = (set, w) => [...set].some((x) => x.startsWith(w) || (w.length > 4 && w.startsWith(x) && x.length > 3));
+    box.addEventListener("input", () => {
+      const q = words(box.value).filter((w) => !stop.has(w) && w.length > 1);
+      if (!q.length) { rows.forEach((el, i) => { el.hidden = false; el.open = i === 0; }); n.textContent = ""; none.classList.remove("show"); return; }
+      const sc = rows.map((_, i) => q.reduce((s, w) => s + (hit(key[i], w) ? 3 : hit(body[i], w) ? 1 : 0), 0));
+      const best = Math.max(...sc);
+      rows.forEach((el, i) => { el.hidden = !(sc[i] > 0 && sc[i] >= best * 0.6); el.open = sc[i] === best && best > 0; });
+      const k = rows.filter((el) => !el.hidden).length;
+      n.textContent = k ? `${k} answer${k > 1 ? "s" : ""}` : ""; none.classList.toggle("show", !k);
+    });
+  }
+
   // ---------- demo: junction dot
   let dot = false;
   function net() {

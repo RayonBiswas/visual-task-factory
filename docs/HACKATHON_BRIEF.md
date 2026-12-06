@@ -20,9 +20,9 @@ Sources (read 2026-12-05): "Innodata AI Hackathon - Participant Submission Proce
 | Runnable source code with setup + run instructions | done: `docker build -t vtf . && docker run --rm vtf` runs every check (log in `runs/docker_reproduce_log.txt`) |
 | Sample outputs: generated tasks + model evaluation findings | tasks done (`samples/package-v1`); **model findings missing until a real Claude run** |
 | Validation evidence: test logs, metrics, failure cases, manual fixes; mutation testing recommended | done: `runs/pytest_log.txt`, `VALIDATION.md`, verify log, `vtf selftest` = mutation testing of the validator (21/21) |
-| Technical explanation: design decisions, assumptions, reused components, model choices, variation strategy | partly in README / DECK.md; **write `docs/TECHNICAL.md`** |
+| Technical explanation: design decisions, assumptions, reused components, model choices, variation strategy | done: `docs/TECHNICAL.md`, one section per problem-statement requirement; the website's "The brief, answered" section shows the same answers with live numbers |
 | Walkthrough demo video, end to end | script ready (`docs/DEMO_VIDEO.md`); **not recorded** |
-| Declare all tools and models used | add to TECHNICAL.md (Claude Code for building; Claude via Anthropic SDK for evaluation; Pillow) |
+| Declare all tools and models used | done: `docs/TECHNICAL.md` §9 |
 
 ## Judging
 1. Implementation and repeatability: judges execute it in Docker; automated reliability beats manual fixes.

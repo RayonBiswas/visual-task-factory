@@ -49,8 +49,13 @@ with chart and scene benchmarks.
 - Minimal-pair generator with must-change check
 - `vtf verify`: rebuild every image and answer from its seed, sha256 compared
 - `vtf selftest`: fault injection for every gate
-- Evaluation harness: Claude (Anthropic SDK) + oracle, random and blind baselines; 3 conditions;
-  resumable; Markdown, HTML and JSON reports
+- Evaluation harness: Claude (Anthropic SDK), any Hugging Face vision model run locally on CPU
+  (`--backend hf:<model>`), plus oracle, random and blind baselines; 3 conditions; resumable;
+  Markdown, HTML and JSON reports
+- Live website with a drag-and-drop evaluator: drop in Claude or any OpenAI-compatible model
+  (OpenAI, OpenRouter, Ollama, LM Studio) and it is graded in the browser by an exact port of the
+  Python grader (12,281 parity cases)
+- **Already tested on real models:** Qwen2-VL-2B and SmolVLM-500M (results slide)
 - Error taxonomy computed from the solver
 - Visual: `docs/gallery.png` (one task per family with its verified answer)
 
@@ -71,8 +76,9 @@ seed + difficulty
 ```
 
 Use case: an AI-evaluation team generates a fresh 1,000-task package per model release, runs the
-harness, and gets a failure report that says "perception: misses junction dots in 41% of
-connectivity items" instead of just "62% accuracy".
+harness, and gets a failure report instead of one number. Real example from our run: Qwen2-VL-2B
+scores 36.5%, but the report also says it read a NAND gate as AND 20 times, missed junction dots
+14 times, and got both images of a minimal pair right 0 times out of 20.
 
 ## 5. Architecture
 
@@ -83,7 +89,7 @@ connectivity items" instead of just "62% accuracy".
    vtf.families      │                         │      vtf.eval
  ┌───────────────┐   │   vtf.factory           │   ┌──────────────────────┐
  │ resistor      │──►│ generate · package      │──►│ backends: Claude SDK │
- │ logic         │   │ verify · dataset report │   │ oracle/random/blind  │
+ │ logic         │   │ verify · dataset report │   │ HF local · baselines │
  │ netlist       │   └──────────┬──────────────┘   │ harness: conditions, │
  │ (+ plugins)   │              │                  │ pairs, diagnosis,    │
  └──────┬────────┘   vtf.validate (G1–G6)          │ reports (MD/HTML)    │
@@ -91,12 +97,16 @@ connectivity items" instead of just "62% accuracy".
   vtf.render (PIL + label boxes)
 ```
 
-CPU only, pure Python + Pillow; the Anthropic SDK is optional (evaluation only).
+CPU only, pure Python + Pillow; the Anthropic SDK and transformers are optional (evaluation only).
+Website (`docs/`, GitHub Pages): landing page + dashboard + in-browser evaluator (`evaluator.js`).
 
 ## 6. Technologies used
 
-Python 3.10+ (tested on 3.13), Pillow (rendering), `fractions` (exact arithmetic), pytest, Anthropic Python SDK
-(Claude Opus 5.5 / Sonnet 5.5 for evaluation), JSONL/Markdown/HTML outputs, Git/GitHub.
+Python 3.12 (also tested on 3.13), Pillow (rendering, bundled DejaVu fonts), `fractions` (exact
+arithmetic), pytest, Docker (one-command reproduction), Anthropic Python SDK (Claude for
+evaluation), Hugging Face transformers + PyTorch on CPU (Qwen2-VL-2B-Instruct and
+SmolVLM-500M-Instruct, both Apache-2.0), HTML/CSS/JavaScript website on GitHub Pages,
+JSONL/Markdown/HTML outputs, Git/GitHub. Claude Code was used as a coding assistant.
 
 ## 7. Hackathon deliverables
 
@@ -105,20 +115,49 @@ Python 3.10+ (tested on 3.13), Pillow (rendering), `fractions` (exact arithmetic
 | Runnable source code | `vtf/` · `pip install -e .` · CLI `vtf` |
 | Sample task packages | `samples/package-v1/`: 573 tasks, 140 images, seed 2026 |
 | Validation test logs | `samples/package-v1/VALIDATION.md`, `validation_log.jsonl`, `verify_log.json`, `runs/selftest/SELFTEST.md`, `runs/pytest_log.txt` |
-| Technical documentation | `README.md`, this file, `docs/brainstorm.md` |
+| Technical documentation | `docs/TECHNICAL.md` (answers every Track 2 question), `README.md`, this file |
+| Live website | https://rayonbiswas.github.io/visual-task-factory/ ("The brief, answered" + drop-box evaluator) |
 | Working prototype demo | `vtf generate → verify → selftest → eval` (video) |
-| Evaluation reports | `runs/*/REPORT.md` (baselines; model runs once an API key is set) |
+| Evaluation reports | `runs/hf-Qwen2-VL-2B-Instruct/`, `runs/hf-SmolVLM-500M-Instruct/`, `runs/baseline-*/` (REPORT.md, report.html, results.jsonl) |
 
 ## (Optional) Estimated cost
 
 Generation is effectively free: about 100 tasks per second on a laptop CPU. Evaluation cost is
 model tokens only: one image task is ~1.5k input tokens; 1,000 tasks × 3 conditions on Claude
-Sonnet 5.5 is roughly a few US dollars (measure on a 20-task pilot first).
+Sonnet 5.5 is roughly a few US dollars (measure on a 20-task pilot first). Open models cost
+nothing but CPU time: our 2B-parameter run took about 15 s per image answer on a 4-core CPU,
+about one hour for 252 answers.
 
-## Results slide (fill in after the model run)
+## Results slide: real vision-model run
 
-- Overall accuracy per condition (image / image+text / text) vs blind 27% and random 18%
-- See-or-think split (perception vs reasoning failures)
-- Top 3 diagnosed errors per family
-- Accuracy vs difficulty curve
-- Pair accuracy vs item accuracy (consistency gap)
+Two open vision-language models, run locally on a 4-core CPU (greedy decoding), 126 tasks spread
+across all 3 families and the difficulty range. Every task asked twice: with the image, and with
+an exact text description instead.
+
+| | Image | Text only | Minimal pairs, both right |
+|---|---|---|---|
+| Exact solver | 100% | 100% | 20 / 20 |
+| **Qwen2-VL-2B** | **36.5%** | 37.3% | **0 / 20** |
+| Blind guess (same tasks) | 28.6% | | |
+| **SmolVLM-500M** | **21.4%** | 30.2% | **1 / 20** |
+| Random guess (same tasks) | 16.7% | | |
+
+**Four findings**
+
+1. **Barely above guessing.** The 2B model is 8 points above blind guessing; the 0.5B model is below it.
+2. **Minimal pairs expose the guessing.** Item accuracy of 21-37%, but only 1 of 40 pair tests had
+   both images right: the right answers do not change when the image changes.
+3. **See or think.** SmolVLM: 22 image answers wrong where the text answer was right (perception)
+   and 77 wrong both ways (reasoning). Qwen2-VL on logic gates: 50% from text, 29% from the image.
+4. **The costly mistakes, named automatically:** NAND read as AND (20 and 15 times), a junction dot
+   missed (14 and 10), and every crossing read as a junction (12, SmolVLM).
+
+Per-family, image vs text: Qwen2-VL logic 29% / 50%, netlist 48% / 27%, resistor 32% / 35%;
+SmolVLM logic 33% / 43%, netlist 16% / 34%, resistor 15% / 12%.
+
+Takeaway: VTF separates a model that reads circuits from one that guesses, and says which detail
+it misses. Frontier models are tested the same way, by CLI or in the website's drop box.
+
+Honest limits: 126 tasks is a pilot; per-difficulty bins (5 to 36 tasks each) are too small for a
+trend. Small models often skip the `ANSWER:` line; in 2 of 504 replies, an echoed description was
+graded right by chance (under 0.5%).

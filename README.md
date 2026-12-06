@@ -1,6 +1,6 @@
 # Visual Task Factory (VTF)
 
-**Innodata AI Hackathon 2026 · Track 2: Visual Task Factory**
+**Innodata AI Hackathon 2026 · Track 2: Visual Problem & Model Evaluation** · Team **Leosara** (Rayon Biswas, lead; Piyush Patil; Shivlal Murmu)
 
 **Live dashboard:** https://rayonbiswas.github.io/visual-task-factory/ · **Code:** https://github.com/RayonBiswas/visual-task-factory
 
@@ -14,6 +14,8 @@ the image and never by a model. The harness tells you not only **that** a vision
 **Evaluate any AI live on the website:** drag Claude or any OpenAI-compatible model into the box on the [Evaluation tab](https://rayonbiswas.github.io/visual-task-factory/app.html#/eval), or drop a file of answers; grading runs in the browser with an exact port of the Python grader (`docs/evaluator.js`, checked by `tests/test_js_parity.py`).
 
 **Technical explanation** (application, why errors matter, design, validation, tools declared): [`docs/TECHNICAL.md`](docs/TECHNICAL.md)
+
+**Headline result:** on 126 tasks, the open model Qwen2-VL-2B scores **36.5%** from the image, barely above a blind guess (28.6%), and gets **0 of 20** minimal pairs right. SmolVLM-500M scores 21.4%, below the blind guess. Details in [Results](#results-so-far).
 
 ## Why circuits
 
@@ -156,7 +158,7 @@ vtf families
 vtf generate --out out/pkg -n 30 --seed 2026       # ~5 s on a laptop CPU
 vtf verify out/pkg                                  # rebuild every image + answer from its seed
 vtf selftest                                        # fault-inject every gate
-python -m pytest -q                                 # 20 tests
+python -m pytest -q                                 # 21 tests
 
 # offline baselines (no API key needed)
 vtf eval out/pkg --backend blind-majority --out runs/blind --conditions image text
@@ -165,6 +167,11 @@ vtf eval out/pkg --backend blind-majority --out runs/blind --conditions image te
 ant auth login                                      # or: export ANTHROPIC_API_KEY=...
 vtf eval out/pkg --backend claude --out runs/claude --conditions image image+text text --limit 120
 vtf eval out/pkg --backend claude:claude-sonnet-5-5:low --out runs/sonnet --limit 120
+
+# a small open model from Hugging Face, locally on CPU (no API key)
+pip install torch torchvision transformers
+vtf eval samples/package-v1 --backend hf:Qwen/Qwen2-VL-2B-Instruct --workers 1 \
+    --conditions image text --limit 120 --out runs/hf-Qwen2-VL-2B-Instruct
 ```
 
 Each run writes `results.jsonl` (every reply, extracted answer, grade, diagnosis), `REPORT.md`,
@@ -179,10 +186,10 @@ vtf/families/          resistor.py, logic.py, netlist.py
 vtf/validate.py        gates G1, G4, G5 (G2, G3, G6 run in factory.py)
 vtf/factory.py         generate / package / dataset report / verify
 vtf/selftest.py        fault injection for every gate
-vtf/eval/backends.py   Claude (Anthropic SDK), oracle, random, blind-majority
+vtf/eval/backends.py   Claude (Anthropic SDK), Hugging Face local models (hf:), oracle, random, blind-majority
 vtf/eval/harness.py    runner, see-or-think split, pair scoring, error taxonomy, reports
 samples/package-v1/    573 tasks over 140 images (seed 2026) with validation + verify logs
-runs/                  baseline runs, selftest log, pytest log
+runs/                  baseline runs, hf-* model runs, selftest log, pytest log
 docs/                  website: product page (index.html, site.css, site.js) + app (app.html, app.js,
                        style.css), shared data.js and images/,
                        brainstorm.md (design research), DECK.md, DEMO_VIDEO.md, gallery.png
@@ -199,9 +206,21 @@ Sample package v1 (`samples/package-v1`, seed 2026): 90 scenes + 50 minimal-pair
 | oracle (truth) | 100% | 100% | grader accepts every verified answer |
 | blind-majority | 27.2% | 27.2% | most common answer per template, no image |
 | random | 17.8% | 17.5% | type-correct guess (deterministic seed) |
-| Claude (vision) | *run with an API key, see Quick start* | | |
 
-No vision-model numbers are reported until a real run is done.
+**Real vision models** (`runs/hf-*`): 126 tasks spread over all families and difficulty, run locally
+on a 4-core CPU with greedy decoding. Baselines below are on the same 126 tasks.
+
+| Model | image | text | minimal pairs, both right | top named mistakes |
+|---|---|---|---|---|
+| exact solver | 100% | 100% | 20 / 20 | |
+| **Qwen2-VL-2B-Instruct** | **36.5%** | 37.3% | **0 / 20** | NAND read as AND (20), junction dot missed (14) |
+| blind guess | 28.6% | | | |
+| **SmolVLM-500M-Instruct** | **21.4%** | 30.2% | **1 / 20** | NAND read as AND (15), every crossing read as a junction (12) |
+| random guess | 16.7% | | | |
+
+Small open models barely beat guessing, and minimal pairs show their right answers are mostly
+luck. Frontier models (Claude, GPT, Gemini) run the same way with `--backend claude` or in the
+website's drop box. Full analysis: [`docs/TECHNICAL.md`](docs/TECHNICAL.md) section 7.
 
 ## Task format
 

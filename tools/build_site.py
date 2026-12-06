@@ -151,8 +151,8 @@ def progress(manifest, verify, selftest, pyt, run_list):
          "detail": "docker run --rm vtf: fresh package matches the sample byte for byte"},
         {"name": "Docs, deck text, video script", "done": all(have(p) for p in ("README.md", "docs/DECK.md", "docs/DEMO_VIDEO.md")), "detail": "README, DECK.md, DEMO_VIDEO.md"},
         {"name": "Product website + browser dashboard", "done": have("docs/index.html") and have("docs/app.html"), "detail": "landing page + this app"},
-        {"name": "Real vision-model run (Claude)", "done": bool(model_runs),
-         "detail": ", ".join(r["name"] for r in model_runs) or "needs an API key: see README"},
+        {"name": "Real vision-model run", "done": bool(model_runs),
+         "detail": ", ".join(r["name"] for r in model_runs) or "none yet: see README"},
         {"name": "Public GitHub repo + live dashboard", "done": True, "detail": "github.com/RayonBiswas/visual-task-factory"},
         {"name": "Hackathon submission (deck, video, form)", "done": False, "detail": "to do by Rayon (deadline 6 Dec 23:55 IST)"},
     ]

@@ -125,8 +125,47 @@ class ClaudeBackend(Backend):
                 "usage": {"input": u.input_tokens, "output": u.output_tokens}}
 
 
+class HFBackend(Backend):
+    """A small open vision-language model from Hugging Face, run locally on CPU with transformers.
+
+    Example: ``--backend hf:Qwen/Qwen2-VL-2B-Instruct --workers 1``. Needs ``pip install torch torchvision
+    transformers``. Greedy decoding, so a rerun gives the same replies.
+    """
+
+    def __init__(self, model_id: str, max_new_tokens: int = 256):
+        import threading
+
+        import torch  # optional dependencies
+        from transformers import AutoModelForImageTextToText, AutoProcessor
+        self.torch = torch
+        self.proc = AutoProcessor.from_pretrained(model_id)
+        self.model = AutoModelForImageTextToText.from_pretrained(model_id, dtype=torch.float32).eval()
+        self.max_new_tokens = max_new_tokens
+        self.lock = threading.Lock()  # one generation at a time; the model already uses every CPU core
+        self.name = "hf-" + model_id.split("/")[-1]
+
+    def answer(self, task, condition, image_path):
+        from PIL import Image
+        content = [{"type": "image"}] if condition != "text" else []
+        content.append({"type": "text", "text": build_prompt(task, condition)})
+        text = self.proc.apply_chat_template([{"role": "user", "content": content}], add_generation_prompt=True)
+        kw = {"text": [text], "return_tensors": "pt"}
+        if condition != "text":
+            kw["images"] = [Image.open(image_path).convert("RGB")]
+        inp = self.proc(**kw)
+        with self.lock:
+            t0 = time.time()
+            with self.torch.no_grad():
+                out = self.model.generate(**inp, max_new_tokens=self.max_new_tokens, do_sample=False)
+            dt = time.time() - t0
+        new = out[:, inp["input_ids"].shape[1]:]
+        reply = self.proc.batch_decode(new, skip_special_tokens=True)[0].strip()
+        return {"reply": reply, "latency": round(dt, 2),
+                "usage": {"input": int(inp["input_ids"].shape[1]), "output": int(new.shape[1])}}
+
+
 def make_backend(spec: str, tasks: list[Task]) -> Backend:
-    """'oracle' | 'random' | 'blind-majority' | 'claude[:model[:effort]]'"""
+    """'oracle' | 'random' | 'blind-majority' | 'claude[:model[:effort]]' | 'hf:<org/model>'"""
     if spec == "oracle":
         return OracleBackend()
     if spec == "random":
@@ -138,4 +177,6 @@ def make_backend(spec: str, tasks: list[Task]) -> Backend:
         model = parts[1] if len(parts) > 1 and parts[1] else "claude-opus-5-5"
         effort = parts[2] if len(parts) > 2 else "medium"
         return ClaudeBackend(model, effort)
+    if spec.startswith("hf:"):
+        return HFBackend(spec[3:])
     raise ValueError(f"unknown backend {spec!r}")

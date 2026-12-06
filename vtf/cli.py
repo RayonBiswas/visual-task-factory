@@ -23,7 +23,7 @@ def main(argv=None):
 
     e = sub.add_parser("eval", help="run a model (or baseline) over a package")
     e.add_argument("package")
-    e.add_argument("--backend", default="oracle", help="oracle | random | blind-majority | claude[:model[:effort]]")
+    e.add_argument("--backend", default="oracle", help="oracle | random | blind-majority | claude[:model[:effort]] | hf:<org/model> (local, use --workers 1)")
     e.add_argument("--out", required=True)
     e.add_argument("--conditions", nargs="*", default=["image"], choices=["image", "image+text", "text"])
     e.add_argument("--limit", type=int, help="max tasks (stratified by family and difficulty)")

@@ -32,6 +32,33 @@ def read_json(path, default=None):
         return default
 
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def _errs(t):
+    """Answers that named mistakes would give, so the browser evaluator can diagnose like the harness."""
+    from fractions import Fraction
+    from vtf.core import get_family
+    fam = get_family(t["family"])
+    fn = getattr(fam, "error_signatures", None)
+    if fn is None:
+        return {}
+    out = {}
+    for label, values in fn(t["spec"], t["question"]).items():
+        vs = []
+        for v in values:
+            if t["answer"]["type"] == "number":
+                vs.append(round(float(Fraction(v)), 9))
+            elif isinstance(v, bool):
+                vs.append(v)
+            else:
+                vs.append(v if isinstance(v, (int, float)) else str(v))
+        if vs:
+            out[label] = vs
+    return out
+
+
 def tasks():
     out = []
     with open(os.path.join(PKG, "tasks.jsonl"), encoding="utf-8") as f:
@@ -44,6 +71,7 @@ def tasks():
                 "pert": t["perturbation"], "scene": t["meta"]["scene"],
                 "changed": t["meta"].get("answer_changed"), "base": t["meta"].get("base_task"),
                 "seed": t["seed"], "sha": t["meta"]["image_sha256"][:16],
+                "tpl": t["meta"]["template"], "errs": _errs(t),
             })
     return out
 

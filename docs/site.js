@@ -73,7 +73,7 @@
     const rows = rows0.sort((x, y) => (y[1] || 0) - (x[1] || 0));
     $("#bars").innerHTML = rows.map(([n, v, c]) => `<div class="row"><span>${esc(n)}</span><div class="t"><i class="${c}" style="--w:${(v || 0) * 100}%"></i></div><span class="v">${Math.round((v || 0) * 100)}%</span></div>`).join("");
     $("#model-note").innerHTML = model.length ? `<b>${model.length} vision-model run(s) included.</b> Per-family and see-or-think breakdowns are in the app.`
-      : "<b>Vision-model results are coming.</b> The Claude backend is built and tested; the numbers appear here as soon as the first run finishes.";
+      : "<b>Test a vision model yourself.</b> Open the evaluation, drag Claude or any OpenAI-compatible AI into the box, and it is graded live in your browser by the same exact grader.";
   }
 
 
@@ -92,7 +92,7 @@
     const mods = D.runs.filter((x) => x.is_model);
     $("#brief-model").innerHTML = mods.length
       ? mods.map((x) => { const o = x.summary.overall; return `<b>${esc(x.backend)}:</b> ${Object.entries(o).map(([c, v]) => `${esc(c)} ${pct(v[0])}`).join(" · ")}`; }).join("<br>")
-      : "<b>Status:</b> the harness and the Claude backend are built and tested offline; frontier-model numbers appear here automatically after the first run.";
+      : "<b>Try it live:</b> the <a href=\"app.html#/eval\">Evaluation tab</a> has a drop box: drag in Claude (your API key) or any OpenAI-compatible model, and it answers real tasks and is graded in the browser by an exact port of the Python grader.";
   }
   {
     const rows = [...document.querySelectorAll("#req .rq")], box = $("#ask"), n = $("#ask-n"), none = $("#ask-none");

@@ -110,8 +110,20 @@ mistake. Minimal pairs are scored strictly (both must be right). Offline backend
 `random`, `blind-majority`) give the reference lines. Adding another model is one backend class
 in `vtf/eval/backends.py`.
 
-Status: the harness and Claude backend are tested offline. Frontier-model results are added to
-`runs/` and appear on the website automatically after `python tools/build_site.py`.
+**Live, in the browser.** The website's Evaluation tab has a drag-and-drop box: drag in Claude (the
+judge's own API key, sent only to api.anthropic.com through the official Anthropic SDK) or any
+OpenAI-compatible model (OpenAI, OpenRouter, a local Ollama or LM Studio), pick how many tasks and
+which conditions, and every reply is graded in the browser. Any other AI can be tested by file:
+download the task pack, have the AI answer, drop the answers back. Results can be downloaded as
+`results.jsonl` in the same format the CLI writes.
+
+The browser grader (`docs/evaluator.js`) is an exact port of `extract_answer`, `grade`, `diagnose`,
+`build_prompt`, the stratified task selection and `summarize`. `tests/test_js_parity.py` runs every
+task through many reply strings (fractions, kΩ, markdown, no ANSWER line, named-mistake values, junk)
+in both languages and requires identical results. In the browser, the exact solver scores 100%, and
+blind guess (27.2%) and the random-baseline file (17.8%) reproduce the Python numbers.
+
+CLI results added to `runs/` also appear on the website after `python tools/build_site.py`.
 
 ## 8. Design decisions
 

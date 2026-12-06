@@ -11,6 +11,8 @@ the image and never by a model. The harness tells you not only **that** a vision
 
 ![Sample tasks](docs/gallery.png)
 
+**Evaluate any AI live on the website:** drag Claude or any OpenAI-compatible model into the box on the [Evaluation tab](https://rayonbiswas.github.io/visual-task-factory/app.html#/eval), or drop a file of answers; grading runs in the browser with an exact port of the Python grader (`docs/evaluator.js`, checked by `tests/test_js_parity.py`).
+
 **Technical explanation** (application, why errors matter, design, validation, tools declared): [`docs/TECHNICAL.md`](docs/TECHNICAL.md)
 
 ## Why circuits

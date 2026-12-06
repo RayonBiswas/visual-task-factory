@@ -214,6 +214,20 @@
 
   <!-- EVAL -->
   <section id="eval" class="tab">
+    <div class="card live" id="live">
+      <div class="live-head"><h2>Evaluate an AI, right here</h2>
+        <p class="muted small">Drag an AI onto the box, or click it. It answers real tasks from the sample package, and every reply is graded in your browser by an exact port of the Python grader, with the same prompts, minimal-pair scoring and named mistakes.</p></div>
+      <div class="live-grid">
+        <div class="shelf" id="shelf" aria-label="AIs you can evaluate"></div>
+        <div class="drop" id="drop" aria-label="Drop zone: drop an AI or a results file here">
+          <div class="drop-empty"><span class="drop-ic" aria-hidden="true">⇣</span><b>Drop an AI here</b><span class="muted small">or drop a results / answers file (.jsonl, .json, .csv)</span></div>
+          <div class="drop-set" hidden></div>
+        </div>
+      </div>
+      <div id="live-progress" class="live-progress" hidden></div>
+      <div id="live-results" class="live-results" hidden></div>
+      <input type="file" id="live-file" accept=".jsonl,.json,.csv,.txt" hidden>
+    </div>
     <div class="card" id="e-banner"></div>
     <div class="card"><h2>Accuracy by backend</h2><div id="e-overall"></div></div>
     <div class="grid2">
@@ -271,6 +285,8 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
+<script src="evaluator.js"></script>
 <script src="app.js"></script>
+<script src="live-eval.js"></script>
 </body>
 </html>

@@ -120,7 +120,7 @@
 
   // ---------------------------------------------------------- modal
   function modelResults(t) {
-    return D.runs.map((r) => ({ r, res: r.per_task[t.id] })).filter((x) => x.res);
+    return D.runs.map((r) => ({ r, res: (r.per_task || {})[t.id] })).filter((x) => x.res);
   }
   let mList = T, mIdx = 0;
   function openTask(id, list) {
@@ -260,7 +260,7 @@
     const runs = D.runs, models = runs.filter((r) => r.is_model);
     $("#e-banner").innerHTML = models.length
       ? `<div class="banner ok"><b>${models.length} vision-model run(s) loaded:</b> ${models.map((m) => esc(m.backend)).join(", ")}.</div>`
-      : `<div class="banner"><b>No vision-model run yet.</b> Only offline baselines are shown. Run <code>vtf eval samples/package-v1 --backend claude --conditions image text --limit 120 --out runs/claude</code> with an API key, then <code>python tools/build_site.py</code>; results appear here automatically.</div>`;
+      : `<div class="banner">The charts below compare every run loaded so far. <b>Evaluate a vision model yourself in the box above</b>: drag in Claude or any OpenAI-compatible AI, or drop a results file. Its scores join these charts as soon as it finishes.</div>`;
     const conds = ["image", "image+text", "text"];
     $("#e-overall").innerHTML = `<div class="legend"><span><i style="background:var(--accent)"></i>image</span><span><i style="background:#8fb0ff"></i>image + text</span><span><i style="background:var(--ok)"></i>text only</span></div>`
       + runs.map((r) => `<h3 class="small" style="margin:12px 0 2px">${esc(r.name)} <span class="muted">(${esc(r.backend)})</span></h3>` + bars(conds.filter((c) => r.summary.overall[c]).map((c, i) => [c, r.summary.overall[c][0], r.summary.overall[c][1], ["", "alt", "ok"][conds.indexOf(c)]]))).join("");
@@ -440,6 +440,7 @@
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { show(b.dataset.go); scrollTo({ top: 0, behavior: moving() ? "smooth" : "auto" }); }));
 
   overview(); applyFilters(); renderPair(); validation(); evaluation();
+  window.VTFApp = { evaluation, openTask };
   window.addEventListener("hashchange", () => {
     const h = location.hash.slice(1).replace(/[^a-z]/g, "");
     if (document.getElementById(h)?.classList.contains("tab")) show(h);

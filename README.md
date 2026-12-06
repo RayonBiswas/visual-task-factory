@@ -2,7 +2,7 @@
 
 **Innodata AI Hackathon 2026 · Track 2: Visual Problem & Model Evaluation** · Team **Leosara** (Rayon Biswas, lead; Piyush Patil; Shivlal Murmu)
 
-**Live dashboard:** https://rayonbiswas.github.io/visual-task-factory/ · **Code:** https://github.com/RayonBiswas/visual-task-factory
+**Live dashboard:** https://rayonbiswas.github.io/visual-task-factory/ · **Code:** https://github.com/RayonBiswas/visual-task-factory · **Demo video:** https://youtu.be/n1K9A7r4Unk
 
 An unlimited, contamination-proof factory of electronics visual reasoning tasks. Every answer,
 and every error label, is computed by an exact solver from the scene specification, never from

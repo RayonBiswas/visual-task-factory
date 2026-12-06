@@ -358,3 +358,7 @@ html[data-theme="dark"] .tag { color: #f3c4a3; } html[data-theme="dark"] .hero-p
 .fill, .hist .b, .pbar div { transition: width .5s ease, height .5s ease; }
 .hero-pic, .hero-pic:hover { transform: none; box-shadow: 0 16px 40px rgba(60,40,20,.10); }
 .hero-pic img { transition: opacity .3s ease; } .hero-pic img.out { transform: none; }
+
+/* ---------- dark mode contrast fixes: light accent needs dark text */
+html[data-theme="dark"] .btn:not(.ghost), html[data-theme="dark"] .seg button[aria-pressed="true"] { color: #1c1a17; }
+html[data-theme="dark"] figure figcaption { color: #5c564d; }

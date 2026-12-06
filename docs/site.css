@@ -277,3 +277,9 @@ html { scroll-behavior: auto; }
 .none { display: none; margin-top: 14px; } .none.show { display: block; }
 @media (max-width: 640px) { .rq summary { flex-direction: column; gap: 6px; padding-right: 44px; } .rq summary::after { right: 14px; } .mini { font-size: 13px; } }
 .nav-cta .btn { white-space: nowrap; }
+
+/* ---------- dark mode contrast fixes */
+html[data-theme="dark"] .btn.ghost { color: var(--accent); }
+html[data-theme="dark"] .btn.light-ghost { color: #fff; }
+html[data-theme="dark"] .seg button[aria-pressed="true"] { color: #1c1a17; }
+html[data-theme="dark"] .chip .ok { background: #12291f; } html[data-theme="dark"] .chip .warn { background: #33270f; } html[data-theme="dark"] .chip .bad { background: #3a1a15; }

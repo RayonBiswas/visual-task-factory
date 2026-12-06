@@ -96,6 +96,15 @@ def runs():
         out.append({"name": name, "backend": backend, "summary": s,
                     "is_model": not any(k in name for k in ("oracle", "random", "blind")),
                     "per_task": per_task})
+    # a model run may cover a subset of the package: give the baselines on exactly the same tasks
+    for m in (r for r in out if r["is_model"]):
+        ids = set(m["per_task"])
+        m["n_tasks"] = len(ids)
+        m["same_task_baselines"] = {}
+        for b in (r for r in out if not r["is_model"]):
+            got = [v["image"]["ok"] for k, v in b["per_task"].items() if k in ids and "image" in v]
+            if got:
+                m["same_task_baselines"][b["name"]] = sum(got) / len(got)
     return out
 
 

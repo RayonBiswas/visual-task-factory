@@ -259,7 +259,7 @@
   function evaluation() {
     const runs = D.runs, models = runs.filter((r) => r.is_model);
     $("#e-banner").innerHTML = models.length
-      ? `<div class="banner ok"><b>${models.length} vision-model run(s) loaded:</b> ${models.map((m) => esc(m.backend)).join(", ")}.</div>`
+      ? `<div class="banner ok"><b>${models.length} vision-model run(s) loaded:</b> ${models.map((m) => esc(m.backend) + (m.same_task_baselines ? ` (${m.n_tasks} tasks; blind guess on the same tasks ${pct(m.same_task_baselines["baseline-blind-majority"])}, random ${pct(m.same_task_baselines["baseline-random"])})` : "")).join(", ")}. Add another in the box above.</div>`
       : `<div class="banner">The charts below compare every run loaded so far. <b>Evaluate a vision model yourself in the box above</b>: drag in Claude or any OpenAI-compatible AI, or drop a results file. Its scores join these charts as soon as it finishes.</div>`;
     const conds = ["image", "image+text", "text"];
     $("#e-overall").innerHTML = `<div class="legend"><span><i style="background:var(--accent)"></i>image</span><span><i style="background:#8fb0ff"></i>image + text</span><span><i style="background:var(--ok)"></i>text only</span></div>`

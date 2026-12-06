@@ -72,7 +72,9 @@
       ...runs.filter((r) => !r.is_model).map((r) => [label[r.name] || r.name, r.summary.overall.image?.[0], r.name.includes("oracle") ? "ok" : "g"])];
     const rows = rows0.sort((x, y) => (y[1] || 0) - (x[1] || 0));
     $("#bars").innerHTML = rows.map(([n, v, c]) => `<div class="row"><span>${esc(n)}</span><div class="t"><i class="${c}" style="--w:${(v || 0) * 100}%"></i></div><span class="v">${Math.round((v || 0) * 100)}%</span></div>`).join("");
-    $("#model-note").innerHTML = model.length ? `<b>${model.length} vision-model run(s) included.</b> Per-family and see-or-think breakdowns are in the app.`
+    const mb = model.find((r) => r.same_task_baselines);
+    const pairTxt = (r) => { const p = r.summary.pairs?.image; return p ? `${p.both_correct}/${p.pairs} minimal pairs` : ""; };
+    $("#model-note").innerHTML = model.length ? `<b>${model.length} vision-model run(s) included</b> (${model.map((r) => `${esc(r.backend)}: ${pairTxt(r)}`).join(" · ")}), on ${mb?.n_tasks ?? "a subset of"} tasks, where blind guess scores ${mb ? Math.round(100 * (mb.same_task_baselines["baseline-blind-majority"] || 0)) + "%" : "about the same"}. Breakdowns are in the app; test any other model in its drop box.`
       : "<b>Test a vision model yourself.</b> Open the evaluation, drag Claude or any OpenAI-compatible AI into the box, and it is graded live in your browser by the same exact grader.";
   }
 
@@ -91,7 +93,9 @@
     if (b) set(".js-blind", pct(b.summary.overall.image[0])); if (r) set(".js-rand", pct(r.summary.overall.image[0]));
     const mods = D.runs.filter((x) => x.is_model);
     $("#brief-model").innerHTML = mods.length
-      ? mods.map((x) => { const o = x.summary.overall; return `<b>${esc(x.backend)}:</b> ${Object.entries(o).map(([c, v]) => `${esc(c)} ${pct(v[0])}`).join(" · ")}`; }).join("<br>")
+      ? mods.map((x) => { const o = x.summary.overall, p = x.summary.pairs?.image, bb = x.same_task_baselines?.["baseline-blind-majority"];
+          return `<b>${esc(x.backend)}:</b> ${Object.entries(o).map(([c, v]) => `${esc(c)} ${pct(v[0])}`).join(" · ")}${p ? ` · minimal pairs ${p.both_correct}/${p.pairs}` : ""}${bb !== undefined ? ` (blind guess on the same ${x.n_tasks} tasks: ${pct(bb)})` : ""}`; }).join("<br>")
+        + "<br>Frontier models: drag Claude or any OpenAI-compatible model into the <a href=\"app.html#/eval\">Evaluation tab</a>'s drop box."
       : "<b>Try it live:</b> the <a href=\"app.html#/eval\">Evaluation tab</a> has a drop box: drag in Claude (your API key) or any OpenAI-compatible model, and it answers real tasks and is graded in the browser by an exact port of the Python grader.";
   }
   {

@@ -99,7 +99,7 @@ package → eval (image | image+text | text) → grade → diagnose → report
   family (wrong label drawn, overlapping labels, pixel noise, seed ignored, no-op perturbation,
   invalid answer, duplicate scene). The validator caught 21/21 (`runs/selftest/SELFTEST.md`).
   This is mutation testing of the validator, as the hackathon guide recommends.
-- 20 automated tests (`runs/pytest_log.txt`).
+- 21 automated tests (`runs/pytest_log.txt`).
 
 ## 7. Testing frontier models
 
@@ -125,6 +125,36 @@ blind guess (27.2%) and the random-baseline file (17.8%) reproduce the Python nu
 
 CLI results added to `runs/` also appear on the website after `python tools/build_site.py`.
 
+**Real run: two small open vision-language models** (`--backend hf:<model>`, transformers on a
+4-core CPU, greedy decoding, 126 tasks spread across families and difficulty, conditions `image` and
+`text`; `runs/hf-*`):
+
+| Model | image | text | minimal pairs (image, both right) | s / image answer |
+|---|---|---|---|---|
+| Qwen2-VL-2B-Instruct | 36.5% | 37.3% | 0 / 20 | 14.6 |
+| SmolVLM-500M-Instruct | 21.4% | 30.2% | 1 / 20 | 11.7 |
+| blind guess (same 126 tasks) | 28.6% | | | |
+| random guess (same 126 tasks) | 16.7% | | | |
+
+What the benchmark shows:
+
+- **Barely above blind guessing.** The 2B model beats the blind baseline by 8 points; the 0.5B model
+  is below it. Small VLMs are not reading these schematics.
+- **Minimal pairs expose it.** Across 20 pairs, the models almost never get both images right (0/20
+  and 1/20), even where item accuracy is 21-37%: their right answers are mostly lucky guesses that
+  do not change when the image changes.
+- **See vs think.** For SmolVLM, 22 image answers were wrong where the text answer was right
+  (perception) and 77 were wrong both ways (reasoning). For Qwen2-VL, the logic family drops from 50% (text)
+  to 29% (image), a perception gap on gate symbols.
+- **Named mistakes found automatically.** The most frequent named errors were
+  `negation-bubble-misread` (NAND read as AND: 20 for Qwen2-VL, 15 for SmolVLM), `junction-dot-missed`
+  and `every-crossing-read-as-junction`, exactly the costly mistakes listed in section 1.
+- **Grader note.** Many small-model replies have no `ANSWER:` line, so the grader falls back to the
+  last line. In 2 of 504 replies, a model echoed the circuit description and the first number in it
+  happened to match. That is under 0.5% and does not change any conclusion.
+
+Frontier models (Claude, GPT, Gemini) are run with the same command or in the website's drop box.
+
 ## 8. Design decisions
 
 - **The scene spec is the source of truth.** The image, the answers, the text description and the
@@ -146,6 +176,8 @@ CLI results added to `runs/` also appear on the website after `python tools/buil
 | DejaVu fonts (bundled, licence in `vtf/fonts`) | deterministic text |
 | pytest | tests |
 | Anthropic Python SDK, Claude models | the model under evaluation (`--backend claude`) |
+| Hugging Face transformers + PyTorch (CPU) | running the open models under evaluation (`--backend hf:...`) |
+| Qwen2-VL-2B-Instruct (Qwen, Apache-2.0), SmolVLM-500M-Instruct (Hugging Face, Apache-2.0) | open vision-language models evaluated, downloaded unchanged from Hugging Face |
 | Docker (`python:3.12-slim`) | one-command reproducibility |
 | Claude Code | AI coding assistant used to help write the code, docs and website |
 | GitHub Pages | hosting the static website (`docs/`) |
